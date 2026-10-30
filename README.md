@@ -69,6 +69,7 @@ repo này — xem danh sách và cách cài lại ở [THIRD-PARTY.md](THIRD-PAR
 - [`reddit-fetch`](skills/tools/reddit-fetch/SKILL.md) — fetch nội dung Reddit qua Gemini CLI hoặc curl JSON API khi bị 403/block.
 - [`git-timesheet`](skills/tools/git-timesheet/SKILL.md) — điền file timesheet / % effort theo dự án từ commit trong GitHub org, append vào .xlsx không làm hỏng workbook.
 - [`skill-config`](skills/tools/skill-config/SKILL.md) — bật/tắt/liệt kê Claude Code skills theo nhóm và scope. *(`.claude-only`)*
+- [`disk-cleanup`](skills/tools/disk-cleanup/SKILL.md) — dọn ổ an toàn cho máy chạy nhiều agent/Claude session: dọn đồ thừa của task đã xong (worktree, DerivedData, file tạm), tự động theo ngưỡng (cảnh báo, tạm dừng agent), báo cáo mục lớn để người quyết. Cấu hình máy để ngoài repo.
 
 ### ios
 

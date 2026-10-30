@@ -1,0 +1,42 @@
+{
+  "_comment": "Copy to ~/.config/disk-cleanup/config.json (chmod 600) and edit. Never commit the real file.",
+  "volume": "/",
+  "thresholds": { "clean_gb": 20, "warn_gb": 12, "pause_gb": 8, "resume_gb": 20 },
+
+  "allow_roots": [
+    "/private/tmp",
+    "~/Workspace/agents/.worktrees",
+    "~/Workspace/agents/.review"
+  ],
+  "protect": [
+    "~/Workspace/my-own-projects",
+    "~/Library/Developer/Xcode/DerivedData"
+  ],
+
+  "task_key_regex": "(?i)\\b(abc)[-_]?(\\d+)",
+  "task_scratch_globs": ["/private/tmp/abc*"],
+  "worktree_roots": ["~/Workspace/agents/.worktrees", "~/Workspace/agents/.review"],
+  "repo_roots": ["~/Workspace/agents/repos"],
+  "unknown_task_keep_hours": 72,
+
+  "age_scratch_globs": [
+    { "glob": "/private/tmp/claude-*/*", "older_than_hours": 72, "exclude": ["bash-*"] }
+  ],
+  "cache_commands": [
+    ["npm", "cache", "clean", "--force"],
+    ["pod", "cache", "clean", "--all"]
+  ],
+
+  "task_tracker": {
+    "kind": "none",
+    "_kinds": "none | paperclip (local Paperclip instance; api MUST be loopback)",
+    "api": "http://127.0.0.1:3100/api",
+    "company_id": "<company-uuid>",
+    "notify": true,
+    "notify_project_id": "<optional-project-uuid>"
+  },
+  "pause_agents": [],
+  "report_extra": [
+    { "label": "My big folder", "path": "~/Movies", "note": "ASK" }
+  ]
+}
