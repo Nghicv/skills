@@ -1,32 +1,65 @@
 {
   "_comment": "Copy to ~/.config/disk-cleanup/config.json (chmod 600) and edit. Never commit the real file.",
   "volume": "/",
-  "thresholds": { "clean_gb": 20, "warn_gb": 12, "pause_gb": 8, "resume_gb": 20 },
-
+  "thresholds": {
+    "clean_gb": 20,
+    "warn_gb": 12,
+    "pause_gb": 8,
+    "resume_gb": 20
+  },
   "allow_roots": [
     "/private/tmp",
     "~/Workspace/agents/.worktrees",
-    "~/Workspace/agents/.review"
+    "~/Workspace/agents/.review",
+    "~/.npm/_npx",
+    "~/.gradle/caches",
+    "~/Library/Developer/Xcode/DerivedData"
   ],
   "protect": [
     "~/Workspace/my-own-projects",
     "~/Library/Developer/Xcode/DerivedData"
   ],
-
   "task_key_regex": "(?i)\\b(abc)[-_]?(\\d+)",
-  "task_scratch_globs": ["/private/tmp/abc*"],
-  "worktree_roots": ["~/Workspace/agents/.worktrees", "~/Workspace/agents/.review"],
-  "repo_roots": ["~/Workspace/agents/repos"],
+  "task_scratch_globs": [
+    "/private/tmp/abc*"
+  ],
+  "worktree_roots": [
+    "~/Workspace/agents/.worktrees",
+    "~/Workspace/agents/.review"
+  ],
+  "repo_roots": [
+    "~/Workspace/agents/repos"
+  ],
   "unknown_task_keep_hours": 72,
-
   "age_scratch_globs": [
-    { "glob": "/private/tmp/claude-*/*", "older_than_hours": 72, "exclude": ["bash-*"] }
+    {
+      "glob": "/private/tmp/claude-*/*",
+      "older_than_hours": 72,
+      "exclude": [
+        "bash-*"
+      ]
+    }
   ],
   "cache_commands": [
-    ["npm", "cache", "clean", "--force"],
-    ["pod", "cache", "clean", "--all"]
+    [
+      "npm",
+      "cache",
+      "clean",
+      "--force"
+    ],
+    [
+      "pod",
+      "cache",
+      "clean",
+      "--all"
+    ],
+    [
+      "xcrun",
+      "simctl",
+      "delete",
+      "unavailable"
+    ]
   ],
-
   "task_tracker": {
     "kind": "none",
     "_kinds": "none | paperclip (local Paperclip instance; api MUST be loopback)",
@@ -37,6 +70,35 @@
   },
   "pause_agents": [],
   "report_extra": [
-    { "label": "My big folder", "path": "~/Movies", "note": "ASK" }
+    {
+      "label": "My big folder",
+      "path": "~/Movies",
+      "note": "ASK"
+    }
+  ],
+  "safe_cleanup": [
+    {
+      "glob": "~/.npm/_npx/*",
+      "older_than_hours": 24
+    },
+    {
+      "glob": "~/.gradle/caches/build-cache-1",
+      "skip_if_running": [
+        "GradleWrapperMain"
+      ]
+    },
+    {
+      "glob": "~/.gradle/caches/[0-9]*.[0-9]*",
+      "skip_if_running": [
+        "gradle-{name}"
+      ]
+    },
+    {
+      "glob": "~/Library/Developer/Xcode/DerivedData/*",
+      "skip_if_running": [
+        "xcodebuild",
+        "Xcode.app/Contents/MacOS/Xcode"
+      ]
+    }
   ]
 }

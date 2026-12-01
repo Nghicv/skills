@@ -37,8 +37,10 @@ Paths above are relative to this skill's directory; installed copies live at `~/
    `allow_roots` (only places the script may delete in), `protect` (never touch), `task_scratch_globs` +
    `worktree_roots` + `task_key_regex` (how leftovers are named per task), thresholds, optional `task_tracker`.
 2. **Auto mode** (thresholds): `< clean_gb` → delete leftovers of tasks whose status is done/cancelled (or unknown and
-   older than `unknown_task_keep_hours`) and `age_scratch_globs`; `< warn_gb` → run `cache_commands` + one notification per
-   6 h; `< pause_gb` → pause `pause_agents`; back `≥ resume_gb` → resume them. Files currently open (`lsof`) are skipped.
+   older than `unknown_task_keep_hours`) and `age_scratch_globs`; `< warn_gb` → delete `safe_cleanup` caches (re-downloadable; skipped
+   while a matching process runs, `{name}` = the folder name) + run `cache_commands` + one notification per 6 h; only if
+   still `< pause_gb` after that → pause `pause_agents`; back `≥ resume_gb` → resume them (agents the Board resumed by
+   hand are forgotten, so a later shortage can pause again). Files currently open (`lsof`) are skipped.
 3. **Task mode:** removes every scratch/worktree entry whose name maps to that task key; git worktrees are removed
    with `git worktree remove` so the repo stays consistent.
 4. **Report mode:** sizes of known heavy folders (DerivedData, simulators, AVDs, Gradle, npm, CocoaPods, Claude

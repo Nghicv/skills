@@ -282,10 +282,21 @@ def mode_auto(cfg, dry):
                     remove(cfg, path, dry, f"older than {hours}h")
     free = free_gb(cfg)
     if free < th["warn_gb"]:
+        safe_cleanup(cfg, dry)
         for cmd in cfg.get("cache_commands", []):
             log(f"{'DRY  ' if dry else 'RUN  '}{' '.join(cmd)}")
             if not dry:
-                subprocess.run(cmd, capture_output=True, timeout=1800)
+                # launchd chạy với PATH tối giản → tìm lệnh ở cả các thư mục cài đặt thường gặp; lỗi một lệnh không được
+                # chặn phần cảnh báo / tạm dừng agent phía sau.
+                exe = shutil.which(cmd[0], path=os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin",
+                                                                  "/usr/local/bin", os.path.expanduser("~/.local/bin")]))
+                if not exe:
+                    log(f"SKIP {cmd[0]}: không tìm thấy lệnh")
+                    continue
+                try:
+                    subprocess.run([exe] + cmd[1:], capture_output=True, timeout=1800)
+                except (OSError, subprocess.SubprocessError) as e:
+                    log(f"FAIL {' '.join(cmd)}: {e}")
         free = free_gb(cfg)
         last = state.get("warned_at", 0)
         if time.time() - last > 6 * 3600 and not dry:
@@ -293,6 +304,9 @@ def mode_auto(cfg, dry):
                    "Chạy `disk_cleanup.py report` để xem mục lớn cần quyết định.")
             state["warned_at"] = time.time()
     agents = cfg.get("pause_agents", [])
+    if state.get("paused"):
+        # Board có thể đã resume tay → quên các agent không còn ở trạng thái paused, để lần sau vẫn dừng được.
+        state["paused"] = [a for a in state["paused"] if agent_status(cfg, a) in ("paused", None)]
     if agents and free < th["pause_gb"] and not state.get("paused"):
         for a in agents:
             agent_ctl(cfg, a, "pause", dry)
@@ -308,6 +322,48 @@ def mode_auto(cfg, dry):
         os.makedirs(STATE_DIR, exist_ok=True)
         json.dump(state, open(STATE, "w"))
     log(f"auto: done, free {free_gb(cfg):.1f}GB")
+
+
+def running_commands():
+    try:
+        return subprocess.run(["ps", "-Ao", "command="], capture_output=True, text=True, timeout=30).stdout
+    except Exception:
+        return None
+
+
+def safe_cleanup(cfg, dry):
+    """Delete re-downloadable caches listed in `safe_cleanup` before resorting to pausing agents.
+    Each entry: {"glob", "older_than_hours"?, "skip_if_running"?: [substr, may contain {name}]}. Paths must still be
+    inside allow_roots; anything with open files is skipped."""
+    procs = None
+    for e in cfg.get("safe_cleanup", []):
+        hours = e.get("older_than_hours", 0)
+        for path in sorted(glob.glob(os.path.expanduser(e["glob"]))):
+            name = os.path.basename(path)
+            if hours and time.time() - os.path.getmtime(path) < hours * 3600:
+                continue
+            if e.get("skip_if_running"):
+                procs = running_commands() if procs is None else procs
+                if procs is None:
+                    log(f"SKIP {path}: không đọc được danh sách tiến trình")
+                    continue
+                hit = next((p for p in e["skip_if_running"] if p.replace("{name}", name) in procs), None)
+                if hit:
+                    log(f"SKIP {path}: đang chạy {hit.replace('{name}', name)}")
+                    continue
+            if in_use(path):
+                log(f"BUSY {path} — files open, skipped")
+                continue
+            remove(cfg, path, dry, "safe cache")
+
+
+def agent_status(cfg, agent_id):
+    if (cfg.get("task_tracker") or {}).get("kind") != "paperclip":
+        return None
+    try:
+        return tracker_get(cfg, f"/agents/{agent_id}").get("status")
+    except Exception:
+        return None
 
 
 def agent_ctl(cfg, agent_id, action, dry):
@@ -327,10 +383,20 @@ def notify(cfg, title, body):
     tr = cfg.get("task_tracker") or {}
     if tr.get("kind") != "paperclip" or not tr.get("notify", True):
         return
-    payload = {"title": f"💾 {title}", "description": body, "status": "todo", "priority": "high"}
-    if tr.get("notify_project_id"):
-        payload["projectId"] = tr["notify_project_id"]
+    # Một task cảnh báo duy nhất: nếu đã có task "💾 …" còn mở → đổi tiêu đề theo số mới + comment, không tạo task mới
+    # (tránh danh sách task dài ra mỗi 6 giờ). Task đó đóng rồi thì lần sau mới tạo task mới.
     try:
+        data = tracker_get(cfg, f"/companies/{tr['company_id']}/issues?limit=500")
+        data = data.get("issues", data) if isinstance(data, dict) else data
+        live = [i for i in data if i.get("title", "").startswith("💾 ") and i.get("status") not in ("done", "cancelled")]
+        if live:
+            iss = sorted(live, key=lambda i: i.get("createdAt", ""))[-1]
+            tracker_send(cfg, "PATCH", f"/issues/{iss['id']}", {"title": f"💾 {title}"})
+            tracker_send(cfg, "POST", f"/issues/{iss['id']}/comments", {"body": f"{time.strftime('%d/%m %H:%M')} — {body}"})
+            return
+        payload = {"title": f"💾 {title}", "description": body, "status": "todo", "priority": "high"}
+        if tr.get("notify_project_id"):
+            payload["projectId"] = tr["notify_project_id"]
         tracker_send(cfg, "POST", f"/companies/{tr['company_id']}/issues", payload)
     except Exception as e:
         log(f"notify failed: {type(e).__name__}")
