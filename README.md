@@ -71,6 +71,7 @@ repo này — xem danh sách và cách cài lại ở [THIRD-PARTY.md](THIRD-PAR
 - [`git-timesheet`](skills/tools/git-timesheet/SKILL.md) — điền file timesheet / % effort theo dự án từ commit trong GitHub org, append vào .xlsx không làm hỏng workbook.
 - [`skill-config`](skills/tools/skill-config/SKILL.md) — bật/tắt/liệt kê Claude Code skills theo nhóm và scope. *(`.claude-only`)*
 - [`disk-cleanup`](skills/tools/disk-cleanup/SKILL.md) — dọn ổ an toàn cho máy chạy nhiều agent/Claude session: dọn đồ thừa của task đã xong (worktree, DerivedData, file tạm), tự động theo ngưỡng (cảnh báo, tạm dừng agent), báo cáo mục lớn để người quyết. Cấu hình máy để ngoài repo.
+- [`skill-review`](skills/tools/skill-review/SKILL.md) — rà soát skill trước khi commit/chia sẻ: quét key, token, đường dẫn máy, email, bundle id, tên công ty/app (danh sách cấm để ngoài repo), cả lịch sử git, rồi checklist đọc tay để skill không bị gắn vào một dự án.
 
 ### ios
 

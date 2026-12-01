@@ -1,0 +1,8 @@
+# Copy to ~/.config/skill-review/denylist.txt (chmod 600), or point $SKILL_REVIEW_DENYLIST at it.
+# Never commit the real file: the list itself names what must stay private.
+# One term per line, matched case-insensitively as a whole word. 're:' starts a regular expression.
+Acme
+AcmeCal
+re:com\.acme\.[a-z0-9.]+
+acme-internal.example
+Jane Doe
