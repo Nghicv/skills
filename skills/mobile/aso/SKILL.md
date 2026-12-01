@@ -1,6 +1,6 @@
 ---
 name: aso
-description: Use when working on App Store Optimization for an iOS or Android app - picking keywords for an app that is not on the store yet, writing or changing store metadata (title/subtitle/keywords/short description), checking where keywords currently rank, explaining why a keyword dropped, or planning the next metadata version. Triggers on ASO, App Store Optimization, keyword research, keyword ranking, app metadata, title/subtitle/keywords, store listing text, Google Play Console, product page optimization, PPO, store listing experiments, short description, screenshot localization, "tối ưu App Store", "nghiên cứu từ khoá", "đo ranking", "app tụt hạng".
+description: Use when working on App Store Optimization for an iOS or Android app - picking keywords for an app that is not on the store yet, writing or changing store metadata (title/subtitle/keywords/short description), checking where keywords currently rank, explaining why a keyword dropped, planning the next metadata version, or changing IAP / subscription prices in one country. Triggers on ASO, App Store Optimization, keyword research, keyword ranking, app metadata, title/subtitle/keywords, store listing text, Google Play Console, product page optimization, PPO, store listing experiments, short description, screenshot localization, price increase per country, "tăng giá", "đổi giá theo quốc gia", "tối ưu App Store", "nghiên cứu từ khoá", "đo ranking", "app tụt hạng".
 ---
 
 # ASO
@@ -35,6 +35,7 @@ ASO mistake is applying one store's playbook to the other.
 | vN is live and measured, plan vN+1 | `references/iterate.md` |
 | Screenshots, locales, A/B testing | `references/screenshots-ppo.md` |
 | Pulling ASC / Search API data | `references/data-access.md` |
+| Changing IAP or subscription prices per country | `references/pricing.md` |
 
 Read only the file you need. They are independent.
 
@@ -64,7 +65,7 @@ with `drive_sync.py` (setup and login: `references/screenshots-ppo.md`).
 
 ## Scripts
 
-All read `<repo>/aso/config.yml`. Run from the repo root.
+All but `asc_prices.py` read `<repo>/aso/config.yml`. Run from the repo root.
 
 ```bash
 S="$(ls -d ~/.claude/skills/aso/scripts ~/.agents/skills/aso/scripts 2>/dev/null | head -1)"
@@ -74,6 +75,7 @@ python3 $S/measure_play.py      aso/           # rank Android
 python3 $S/compare_measures.py  aso/           # cả hai, tách theo nền tảng
 python3 $S/validate_metadata.py aso/metadata/v2.0.yml
 python3 $S/drive_sync.py aso/ <release_dir> --dry-run    # lưu bộ ảnh lên Drive
+python3 $S/asc_prices.py plan --bundle-id <bundle> --territory MEX --pct 25   # giá theo nước, dry run
 ```
 
 `rank-history.csv` has a `platform` column; iOS and Android rows live in one file and are
@@ -105,7 +107,8 @@ top 200". Say that plainly in any Android report; do not imply iOS-grade precisi
 - **Builds, TestFlight, What's New, review submission and release belong to `ios-release`.** Here: store text,
   keywords, screenshots, ranks. A release asks this skill for its preflight checks; this skill never submits.
 - **Do not write to App Store Connect or Apple Ads without explicit approval.** Produce a
-  review document; let the human click. Reading is fine.
+  review document; let the human click. Reading is fine. Exception: price changes through
+  `asc_prices.py --apply`, only after the human approved the exact plan (`references/pricing.md`).
 - **Record failures in CHANGELOG.md**, not just diffs. "We tried X, it failed, here is why"
   is the single most valuable line in the whole folder.
 
