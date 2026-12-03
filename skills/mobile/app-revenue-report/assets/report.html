@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e6e4df;--ad:#2f6fde;--play:#1fa37a;--ios:#e2843a;--cost:#c0453a}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1d1d20;--ink:#ececee;--mute:#9a9aa2;--line:#2c2c31}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:36px 0 12px}.sub{color:var(--mute);margin:0 0 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .k{color:var(--mute);font-size:13px}.card .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}.card .s{color:var(--mute);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg text{fill:var(--mute);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px #0002;display:none;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:600}tr.total td{font-weight:650;border-top:2px solid var(--line)}
+.tabs{margin-bottom:10px}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer;margin-right:6px}.tabs button.on{background:var(--ink);color:var(--bg)}
+.note{color:var(--mute);font-size:13.5px}.note li{margin:4px 0}.warn{border-left:3px solid var(--ios);padding-left:12px}
+.est{color:var(--mute)}.neg{color:var(--cost)}.pos{color:var(--play)}
+#otbl input,#otbl select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+#otbl td{border:none;padding:4px 6px}#otbl input[type=number]{text-align:right}
+.addbtn{margin-top:8px;border:1px dashed var(--line);background:none;color:var(--mute);padding:6px 12px;border-radius:8px;cursor:pointer}
+.del{border:none;background:none;color:var(--mute);cursor:pointer;font-size:16px}
+.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1 id="title"></h1><p class="sub" id="sub"></p>
+<div class="cards" id="cards"></div>
+<h2>Thực nhận theo tháng</h2>
+<div class="panel"><div class="legend"><span><i style="background:var(--ad)"></i><span id="lg-ad">AdMob</span></span><span><i style="background:var(--play)"></i>Google Play</span><span><i style="background:var(--ios)"></i>App Store</span></div><div id="chart"></div></div>
+<h2>Doanh thu chi tiết</h2>
+<div class="tabs" data-for="rev"></div><div class="panel scroll"><table id="rev"></table></div>
+<h2>Chi phí theo tháng</h2>
+<div class="tabs" data-for="cost"></div><div class="panel scroll"><table id="cost"></table></div>
+<h2>Chi phí khác <span class="note" style="font-weight:400">(nhập số, tự lưu trên máy, lãi/lỗ tính lại ngay)</span></h2>
+<div class="panel"><table id="otbl"></table><button id="addrow" class="addbtn">+ Thêm dòng</button></div>
+<h2>Lãi / lỗ</h2>
+<div class="cards" id="pcards"></div>
+<div class="panel" style="margin-top:12px"><div class="legend"><span><i style="background:var(--play)"></i>Thực nhận</span><span><i style="background:var(--cost)"></i>Tổng chi phí</span><span><i style="background:var(--ink);height:3px"></i>Lãi</span></div><div id="pchart"></div></div>
+<div class="tabs" data-for="pnl" style="margin-top:14px"></div><div class="panel scroll"><table id="pnl"></table></div>
+<h2>Ghi chú</h2><div class="panel note"><ul id="notes"></ul></div>
+</main><div class="tip" id="tip"></div>
+<script>
+const REP=/*__REPORT__*/null;
+(function(){
+const C=REP.config, M=REP.months, L=C.local||null;
+const f=n=>Math.round(n).toLocaleString('en-US');
+const loc=n=>L?(n*L.per_usd/(L.unit||1)).toLocaleString('vi-VN',{maximumFractionDigits:L.decimals||0})+(L.suffix||''):'';
+const usd=n=>(n<0?'−$':'$')+f(Math.abs(n));
+M.forEach(d=>{d.net=d.admob+d.play_net+d.asc_net;d.gross=d.admob+d.play_gross+d.asc_gross;d.vn=d.play_vn+d.asc_vn});
+const years=[...new Set(M.map(d=>d.month.slice(0,4)))].reverse();
+const sum=(rs,k)=>rs.reduce((a,r)=>a+(r[k]||0),0);
+const admobEst=M.some(d=>d.admob_src==='ga4_estimate');
+document.getElementById('title').textContent=C.title;
+document.title=C.title;
+document.getElementById('sub').textContent=`AdMob + Google Play + App Store · ${M[0].month} → ${M[M.length-1].month} · USD${L?` · quy đổi ~${L.per_usd.toLocaleString('vi-VN')} ${L.code}/USD`:''} · tạo lúc ${REP.generated}`;
+document.getElementById('lg-ad').textContent='AdMob'+(admobEst?' (ước tính)':'');
+const tip=document.getElementById('tip');
+function hover(sel,html){document.querySelectorAll(sel).forEach(el=>{el.onmousemove=e=>{tip.style.display='block';tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px';tip.innerHTML=html(+el.dataset.i)};el.onmouseleave=()=>tip.style.display='none'})}
+const card=c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`;
+// --- revenue cards
+(function(){const y=years[0],py=years[1],a=M.filter(d=>d.month.startsWith(y)),b=py?M.filter(d=>d.month.startsWith(py)):[];
+const n=sum(a,'net'),g=sum(a,'gross'),vn=sum(a,'vn'),pn=sum(b,'net');const lbl=`${y} (T${+a[0].month.slice(5)}–T${+a[a.length-1].month.slice(5)})`;
+const cs=[[`Thực nhận ${lbl}`,usd(n),L?'≈ '+loc(n):''],[`Doanh thu gộp ${y}`,usd(g),(L?'≈ '+loc(g):'')+(C.tax_threshold_note?' · '+C.tax_threshold_note:'')]];
+if(py)cs.push([`Thực nhận ${py}`,usd(pn),L?'≈ '+loc(pn):''],['Tăng trưởng',pn?'×'+(n/pn).toFixed(1):'—',`${y} so với ${py}`]);
+if(C.home_country)cs.push([`Khách ${C.home_country} ${y}`,usd(vn),g?(100*vn/g).toFixed(1)+'% doanh thu gộp':'']);
+document.getElementById('cards').innerHTML=cs.map(card).join('')})();
+// --- stacked revenue chart
+(function(){const W=1000,H=300,P={l:48,r:8,t:10,b:36},n=M.length,bw=(W-P.l-P.r)/n,step=niceStep(Math.max(...M.map(d=>d.net))),max=Math.ceil(Math.max(...M.map(d=>d.net),1)/step)*step;
+const y=v=>H-P.b-(v/max)*(H-P.t-P.b);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+for(let v=0;v<=max;v+=step)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">$${f(v)}</text>`;
+M.forEach((d,i)=>{const x=P.l+i*bw+bw*.18,w=bw*.64;let b=0;[['admob','var(--ad)'],['play_net','var(--play)'],['asc_net','var(--ios)']].forEach(([k,c])=>{const v=d[k];if(v>0){s+=`<rect x="${x}" y="${y(b+v)}" width="${w}" height="${y(b)-y(b+v)}" fill="${c}" rx="1.5"/>`;b+=v}});
+s+=axisLabel(d,x+w/2,H-P.b)+`<rect class="h1" data-i="${i}" x="${P.l+i*bw}" y="${P.t}" width="${bw}" height="${H-P.t-P.b}" fill="transparent"/>`});
+document.getElementById('chart').innerHTML=s+'</svg>';
+hover('.h1',i=>{const d=M[i];const src=d.ad_sources?Object.entries(d.ad_sources).filter(([,v])=>v>=0.5).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<br>&nbsp;&nbsp;· ${k}: $${f(v)}`).join(''):'';return `<b>${mlabel(d.month)}</b><br>AdMob: $${f(d.admob)}${src}<br>Play: $${f(d.play_net)}<br>App Store: $${f(d.asc_net)}<br><b>Tổng: $${f(d.net)}</b>${L?' ('+loc(d.net)+')':''}`})})();
+function niceStep(m){const raw=m/5,p=Math.pow(10,Math.floor(Math.log10(raw||1)));return [1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw)}
+function mlabel(m){return m.slice(5)+'/'+m.slice(0,4)}
+function axisLabel(d,cx,yb){const m=d.month.slice(5);let s=`<text x="${cx}" y="${yb+14}" text-anchor="middle">${m}</text>`;if(m==='01'||d===M[0])s+=`<text x="${cx}" y="${yb+28}" text-anchor="middle" style="font-weight:600">${d.month.slice(0,4)}</text>`;return s}
+function tabs(id,render){const el=document.querySelector(`.tabs[data-for="${id}"]`);el.innerHTML=years.map((y,i)=>`<button data-y="${y}" class="${i?'':'on'}">${y}</button>`).join('');
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.y)});render(years[0])}
+function table(id,cols,rs,total){let h='<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';const row=(r,cls='')=>`<tr class="${cls}">`+cols.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>';
+rs.forEach(r=>h+=row(r));if(total)h+=row(total,'total');document.getElementById(id).innerHTML=h}
+function totals(rs,keys){const T={_total:true};keys.forEach(k=>T[k]=sum(rs,k));return T}
+const est=r=>r._total?'Tổng':mlabel(r.month)+(r.play_src==='sales_estimate'?' <span class="est">(Play ước tính)</span>':'');
+// --- revenue table
+tabs('rev',y=>{const rs=M.filter(d=>d.month.startsWith(y));const cols=[['Tháng',est],['AdMob'+(admobEst?'*':''),r=>f(r.admob)],['Google Play',r=>f(r.play_net)],['App Store',r=>f(r.asc_net)],['Tổng thực nhận',r=>f(r.net)]];
+if(L)cols.push(['≈ '+L.code,r=>loc(r.net)]);cols.push(['Tổng gộp',r=>f(r.gross)]);if(C.home_country)cols.push([`Khách ${C.home_country} (gộp)`,r=>f(r.vn)]);
+table('rev',cols,rs,totals(rs,['admob','play_net','asc_net','net','gross','vn']))});
+// --- other costs (editable, saved in localStorage)
+const KEY='app_revenue_report_costs:'+C.title;let O;try{O=JSON.parse(localStorage.getItem(KEY))}catch(e){}O=O||(C.other_costs||[]).map(o=>({...o}));
+const months=M.map(d=>d.month);const other=m=>O.reduce((a,o)=>a+((m>=(o.from||months[0])&&(!o.to||m<=o.to))?(+o.usd_per_month||0):0),0);
+function save(){localStorage.setItem(KEY,JSON.stringify(O))}
+function renderO(){let h='<tr><th>Khoản</th><th style="width:130px">USD / tháng</th><th style="width:140px">Từ tháng</th><th style="width:30px"></th></tr>';
+O.forEach((o,i)=>h+=`<tr><td><input data-i="${i}" data-k="name" value="${String(o.name).replace(/"/g,'&quot;')}"></td><td><input type="number" step="0.01" data-i="${i}" data-k="usd_per_month" value="${o.usd_per_month}"></td><td><select data-i="${i}" data-k="from">${months.map(m=>`<option value="${m}" ${m===(o.from||months[0])?'selected':''}>${mlabel(m)}</option>`).join('')}</select></td><td><button class="del" data-i="${i}" title="Xoá">×</button></td></tr>`);
+document.getElementById('otbl').innerHTML=h;
+document.querySelectorAll('#otbl input,#otbl select').forEach(el=>el.oninput=el.onchange=()=>{O[el.dataset.i][el.dataset.k]=el.dataset.k==='usd_per_month'?parseFloat(el.value)||0:el.value;save();renderCosts()});
+document.querySelectorAll('#otbl .del').forEach(b=>b.onclick=()=>{O.splice(+b.dataset.i,1);save();renderO();renderCosts()})}
+document.getElementById('addrow').onclick=()=>{O.push({name:'Khoản mới',usd_per_month:0,from:months[0]});save();renderO();renderCosts()};
+const withCost=rs=>rs.map(d=>{const oc=other(d.month),cost=d.gads+d.meta+oc;return {...d,oc,cost,profit:d.net-cost,ads:d.gads+d.meta}});
+let cy=years[0],py=years[0];
+function costTable(){const rs=withCost(M.filter(d=>d.month.startsWith(cy)));const cols=[['Tháng',r=>r._total?'Tổng':mlabel(r.month)],['Google Ads',r=>f(r.gads)],['Meta Ads',r=>f(r.meta)],['Chi phí khác',r=>f(r.oc)],['Tổng chi phí',r=>f(r.cost)]];
+if(L)cols.push(['≈ '+L.code,r=>loc(r.cost)]);cols.push(['% thực nhận',r=>r.net?Math.round(100*r.cost/r.net)+'%':'—']);table('cost',cols,rs,totals(rs,['gads','meta','oc','cost','net']))}
+function pnlTable(){const rs=withCost(M.filter(d=>d.month.startsWith(py)));const cols=[['Tháng',r=>r._total?'Tổng':mlabel(r.month)],['Thực nhận',r=>f(r.net)],['Tổng chi phí',r=>f(r.cost)],['Lãi / lỗ',r=>`<span class="${r.profit<0?'neg':'pos'}">${usd(r.profit)}</span>`]];
+if(L)cols.push(['≈ '+L.code,r=>loc(r.profit)]);cols.push(['Biên lãi',r=>r.net?Math.round(100*r.profit/r.net)+'%':'—'],['ROAS quảng cáo',r=>r.ads?'×'+(r.net/r.ads).toFixed(2):'—']);table('pnl',cols,rs,totals(rs,['net','cost','profit','ads']))}
+function pCards(){const cs=[];years.forEach((y,i)=>{const rs=withCost(M.filter(d=>d.month.startsWith(y)));const p=sum(rs,'profit'),n=sum(rs,'net'),c=sum(rs,'cost'),ads=sum(rs,'ads');
+if(i===0)cs.push([`Lãi ${y}`,usd(p),L?'≈ '+loc(p):''],[`Tổng chi phí ${y}`,usd(c),L?'≈ '+loc(c):''],[`Biên lãi ${y}`,n?Math.round(100*p/n)+'%':'—','lãi ÷ thực nhận'],[`ROAS quảng cáo ${y}`,ads?'×'+(n/ads).toFixed(2):'—','thực nhận ÷ chi phí ads']);
+else if(i===1)cs.push([`Lãi ${y}`,usd(p),L?'≈ '+loc(p):''])});document.getElementById('pcards').innerHTML=cs.map(card).join('')}
+function pChart(){const rs=withCost(M);const W=1000,H=300,P={l:52,r:8,t:10,b:36},n=rs.length,bw=(W-P.l-P.r)/n;
+const hi=Math.max(...rs.map(r=>Math.max(r.net,r.cost)),1),lo=Math.min(0,...rs.map(r=>r.profit)),step=niceStep(hi-lo),mx=Math.ceil(hi/step)*step,mn=Math.floor(lo/step)*step;
+const y=v=>P.t+(mx-v)/(mx-mn)*(H-P.t-P.b);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+for(let v=mn;v<=mx;v+=step)s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===0?'stroke-width="1.5"':''}/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${usd(v)}</text>`;
+const pts=[];rs.forEach((r,i)=>{const x=P.l+i*bw,w=bw*.34;s+=`<rect x="${x+bw*.14}" y="${y(Math.max(r.net,0))}" width="${w}" height="${Math.abs(y(0)-y(r.net))}" fill="var(--play)" rx="1.5"/><rect x="${x+bw*.14+w+1}" y="${y(r.cost)}" width="${w}" height="${y(0)-y(r.cost)}" fill="var(--cost)" opacity=".85" rx="1.5"/>`;
+pts.push([x+bw/2,y(r.profit)]);s+=axisLabel(M[i],x+bw/2,H-P.b)+`<rect class="h2" data-i="${i}" x="${x}" y="${P.t}" width="${bw}" height="${H-P.t-P.b}" fill="transparent"/>`});
+s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--ink)"/>`).join('');
+document.getElementById('pchart').innerHTML=s+'</svg>';
+hover('.h2',i=>{const r=rs[i];return `<b>${mlabel(r.month)}</b><br>Thực nhận: $${f(r.net)}<br>Google Ads: $${f(r.gads)}<br>Meta Ads: $${f(r.meta)}<br>Khác: $${f(r.oc)}<br><b>Lãi: ${usd(r.profit)}</b>${L?' ('+loc(r.profit)+')':''}`})}
+function renderCosts(){costTable();pnlTable();pCards();pChart()}
+document.querySelector('.tabs[data-for="cost"]')&&tabs('cost',y=>{cy=y;costTable()});
+tabs('pnl',y=>{py=y;pnlTable()});renderO();renderCosts();
+// --- notes from collection status
+const N=[`<b>Thực nhận</b> = sau phí Google/Apple. <b>Gộp</b> = trước phí store.`];
+const st=REP.status||{};Object.entries(st).forEach(([k,v])=>{if(/FAILED/.test(v))N.push(`<span class="neg"><b>${k}</b>: lỗi khi lấy số — ${v.replace(/</g,'&lt;').slice(0,200)}</span>`)});
+const pe=M.filter(d=>d.play_src==='sales_estimate').map(d=>mlabel(d.month));if(pe.length)N.push(`<b>Google Play ${pe.join(', ')}</b>: ước tính từ báo cáo doanh số (báo cáo earnings chưa phát hành). Các tháng khác: earnings chính thức.`);
+N.push(admobEst?`<b>AdMob là ước tính</b>: doanh thu quảng cáo GA4 ÷ ${C.ad_revenue_factor||0.96}. Số chính xác: AdMob API (chạy admob_login.py) hoặc AdMob → Payments.`:`<b>AdMob</b>: AdMob API (mediation report), thu nhập ước tính theo tháng, USD, gồm mọi nguồn quảng cáo.`);
+(function(){const y=years[0],acc={};M.filter(d=>d.month.startsWith(y)&&d.ad_sources).forEach(d=>Object.entries(d.ad_sources).forEach(([k,v])=>acc[k]=(acc[k]||0)+v));
+const ks=Object.entries(acc).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1]);if(ks.length>1)N.push(`<b>Nguồn quảng cáo ${y}</b>: ${ks.map(([k,v])=>`${k} $${f(v)}`).join(' · ')}. Chỉ AdMob Network do Google/AdMob trả; các mạng khác trả tiền riêng cho bạn, mỗi bên một luồng thanh toán.`)})();
+N.push(`<b>App Store</b>: báo cáo Sales and Trends, quy đổi USD theo tỷ giá giữa tháng; tiền Apple thực trả lệch nhẹ do tỷ giá.`);
+N.push(`<b>Google Ads</b>: chi phí từ GA4 (liên kết Google Ads), truy vấn từng tháng. <b>Meta Ads</b>: Marketing API.`);
+N.push(`<b>Chi phí khác</b> không có API: nhập ở mục trên để lãi/lỗ sát thực tế. Lãi là trước thuế.`);
+const vt=sum(M,'play_vn_tax');if(C.home_country)N.push(`<span class="warn"><b>Thuế:</b> ${vt?`Google Play đã khấu trừ thuế ${C.home_country} $${f(-vt)} trong kỳ.`:`báo cáo Play không có dòng khấu trừ thuế ${C.home_country} nào trong kỳ.`} Doanh thu từ khách nước ngoài thường không được nền tảng khấu trừ.</span>`);
+(C.extra_notes||[]).forEach(x=>N.push(x));
+document.getElementById('notes').innerHTML=N.map(x=>`<li>${x}</li>`).join('');
+})();
+</script></body></html>

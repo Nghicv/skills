@@ -56,6 +56,7 @@ repo này — xem danh sách và cách cài lại ở [THIRD-PARTY.md](THIRD-PAR
 ### mobile
 
 - [`app-promo-video`](skills/mobile/app-promo-video/SKILL.md) — video quảng bá tính năng app (TikTok, Facebook, Shorts, Google Ads): quay app thật trên emulator, voice-over ElevenLabs, dựng Remotion, caption + hashtag.
+- [`app-revenue-report`](skills/mobile/app-revenue-report/SKILL.md) — báo cáo doanh thu/chi phí/lãi lỗ theo tháng (AdMob + Google Play + App Store, Google Ads + Meta Ads) từ báo cáo chính thức, xuất 1 trang HTML có biểu đồ, bảng theo năm, chi phí khác nhập tay.
 - [`aso`](skills/mobile/aso/SKILL.md) — App Store Optimization iOS + Android: nghiên cứu keyword, version hoá metadata đa locale, đo ranking, chẩn đoán tụt hạng, đổi giá IAP/subscription theo quốc gia qua ASC API.
 - [`pytorch-to-tflite`](skills/mobile/pytorch-to-tflite/SKILL.md) — convert model PyTorch/HuggingFace sang TFLite cho Android: quantise, host, verify trên device.
 

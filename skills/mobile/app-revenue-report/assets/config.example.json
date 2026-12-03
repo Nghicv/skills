@@ -1,0 +1,43 @@
+{
+  "play": {
+    "service_account": "~/.config/app-revenue-report/google-sa.json",
+    "bucket": "pubsite_prod_rev_XXXXXXXXXXXXXXXXXXXX",
+    "packages": []
+  },
+  "asc": {
+    "key_id": "XXXXXXXXXX",
+    "issuer_id": "<issuer-id-uuid>",
+    "key_path": "~/.config/app-revenue-report/asc-sales.p8",
+    "vendor_number": "00000000",
+    "skus": []
+  },
+  "admob": {
+    "token": "~/.config/app-revenue-report/admob-token.json",
+    "publisher_id": "",
+    "app_ids": []
+  },
+  "ga4": {
+    "service_account": "~/.config/app-revenue-report/google-sa.json",
+    "property_id": "000000000",
+    "ad_revenue_factor": 0.96
+  },
+  "meta": {
+    "token_file": "~/.config/app-revenue-report/meta-token.json",
+    "ad_account_id": "act_000000000000000"
+  },
+  "fx_fallback": {
+    "VND": 26000
+  },
+  "report": {
+    "title": "Doanh thu app",
+    "local": {"code": "VND", "per_usd": 25900, "unit": 1000000, "suffix": " triệu ₫"},
+    "home_country": "VN",
+    "tax_threshold_note": "ngưỡng miễn thuế 1 tỷ",
+    "other_costs": [
+      {"name": "Apple Developer Program", "usd_per_month": 8.25, "from": "2025-01"},
+      {"name": "Server / hosting", "usd_per_month": 0, "from": "2025-01"},
+      {"name": "Công cụ AI / API", "usd_per_month": 0, "from": "2025-01"}
+    ],
+    "extra_notes": []
+  }
+}
