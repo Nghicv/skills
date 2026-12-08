@@ -33,7 +33,7 @@ th{font-size:12px;color:var(--mute);font-weight:600}tr.total td{font-weight:650;
 <div class="tabs" data-for="rev"></div><div class="panel scroll"><table id="rev"></table></div>
 <h2>Chi phí theo tháng</h2>
 <div class="tabs" data-for="cost"></div><div class="panel scroll"><table id="cost"></table></div>
-<h2>Chi phí khác <span class="note" style="font-weight:400">(nhập số, tự lưu trên máy, lãi/lỗ tính lại ngay)</span></h2>
+<h2>Chi phí khác <span class="note" id="ohint" style="font-weight:400">(nhập số, tự lưu trên máy, lãi/lỗ tính lại ngay)</span></h2>
 <div class="panel"><table id="otbl"></table><button id="addrow" class="addbtn">+ Thêm dòng</button></div>
 <h2>Lãi / lỗ</h2>
 <div class="cards" id="pcards"></div>
@@ -89,9 +89,18 @@ if(L)cols.push(['≈ '+L.code,r=>loc(r.net)]);cols.push(['Tổng gộp',r=>f(r.g
 table('rev',cols,rs,totals(rs,['admob','play_net','asc_net','net','gross','vn']))});
 // --- other costs (editable, saved in localStorage)
 const KEY='app_revenue_report_costs:'+C.title;let O;try{O=JSON.parse(localStorage.getItem(KEY))}catch(e){}O=O||(C.other_costs||[]).map(o=>({...o}));
-const months=M.map(d=>d.month);const other=m=>O.reduce((a,o)=>a+((m>=(o.from||months[0])&&(!o.to||m<=o.to))?(+o.usd_per_month||0):0),0);
+const months=M.map(d=>d.month);const FIXED=!!REP.costs_file,byM=Object.fromEntries(M.map(d=>[d.month,d]));
+const other=m=>FIXED?(byM[m].other||0):O.reduce((a,o)=>a+((m>=(o.from||months[0])&&(!o.to||m<=o.to))?(+o.usd_per_month||0):0),0);
 function save(){localStorage.setItem(KEY,JSON.stringify(O))}
-function renderO(){let h='<tr><th>Khoản</th><th style="width:130px">USD / tháng</th><th style="width:140px">Từ tháng</th><th style="width:30px"></th></tr>';
+function renderFixed(){const rs=M.filter(d=>d.month.startsWith(cy));const rec={},one=[];
+rs.forEach(d=>(d.other_items||[]).forEach(it=>{if(it.kind==='recurring'){const r=rec[it.name]||(rec[it.name]={it,first:d.month,last:d.month,n:0,usd:0});r.last=d.month;r.n++;r.usd+=it.usd}else one.push({m:d.month,it})}));
+const amt=it=>it.currency==='USD'?'$'+(+it.amount).toLocaleString('en-US'):(+it.amount).toLocaleString('vi-VN')+' '+it.currency;
+let h='<tr><th>Khoản</th><th>Tháng</th><th>Số tiền</th><th>USD (năm)</th></tr>';
+Object.values(rec).forEach(r=>h+=`<tr><td>${esc(r.it.name)} <span class="est">(cố định)</span></td><td>${mlabel(r.first)} → ${mlabel(r.last)}</td><td>${amt(r.it)} / tháng</td><td>${f(r.usd)}</td></tr>`);
+one.forEach(o=>h+=`<tr><td>${esc(o.it.name)}</td><td>${mlabel(o.m)}</td><td>${amt(o.it)}</td><td>${f(o.it.usd)}</td></tr>`);
+h+=`<tr class="total"><td>Tổng ${cy}</td><td></td><td></td><td>${f(sum(rs,'other'))}</td></tr>`;document.getElementById('otbl').innerHTML=h}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function renderO(){if(FIXED)return renderFixed();let h='<tr><th>Khoản</th><th style="width:130px">USD / tháng</th><th style="width:140px">Từ tháng</th><th style="width:30px"></th></tr>';
 O.forEach((o,i)=>h+=`<tr><td><input data-i="${i}" data-k="name" value="${String(o.name).replace(/"/g,'&quot;')}"></td><td><input type="number" step="0.01" data-i="${i}" data-k="usd_per_month" value="${o.usd_per_month}"></td><td><select data-i="${i}" data-k="from">${months.map(m=>`<option value="${m}" ${m===(o.from||months[0])?'selected':''}>${mlabel(m)}</option>`).join('')}</select></td><td><button class="del" data-i="${i}" title="Xoá">×</button></td></tr>`);
 document.getElementById('otbl').innerHTML=h;
 document.querySelectorAll('#otbl input,#otbl select').forEach(el=>el.oninput=el.onchange=()=>{O[el.dataset.i][el.dataset.k]=el.dataset.k==='usd_per_month'?parseFloat(el.value)||0:el.value;save();renderCosts()});
@@ -116,7 +125,8 @@ s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="
 document.getElementById('pchart').innerHTML=s+'</svg>';
 hover('.h2',i=>{const r=rs[i];return `<b>${mlabel(r.month)}</b><br>Thực nhận: $${f(r.net)}<br>Google Ads: $${f(r.gads)}<br>Meta Ads: $${f(r.meta)}<br>Khác: $${f(r.oc)}<br><b>Lãi: ${usd(r.profit)}</b>${L?' ('+loc(r.profit)+')':''}`})}
 function renderCosts(){costTable();pnlTable();pCards();pChart()}
-document.querySelector('.tabs[data-for="cost"]')&&tabs('cost',y=>{cy=y;costTable()});
+if(FIXED){document.getElementById('addrow').style.display='none';const ct=REP.costs_file.closed_through;document.getElementById('ohint').textContent=`(từ file chi phí${ct?', đã chốt đến '+mlabel(ct):''}; sửa ở file nguồn rồi chạy lại)`}
+document.querySelector('.tabs[data-for="cost"]')&&tabs('cost',y=>{cy=y;costTable();if(FIXED)renderFixed()});
 tabs('pnl',y=>{py=y;pnlTable()});renderO();renderCosts();
 // --- notes from collection status
 const N=[`<b>Thực nhận</b> = sau phí Google/Apple. <b>Gộp</b> = trước phí store.`];
@@ -127,7 +137,7 @@ N.push(admobEst?`<b>AdMob là ước tính</b>: doanh thu quảng cáo GA4 ÷ ${
 const ks=Object.entries(acc).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1]);if(ks.length>1)N.push(`<b>Nguồn quảng cáo ${y}</b>: ${ks.map(([k,v])=>`${k} $${f(v)}`).join(' · ')}. Chỉ AdMob Network do Google/AdMob trả; các mạng khác trả tiền riêng cho bạn, mỗi bên một luồng thanh toán.`)})();
 N.push(`<b>App Store</b>: báo cáo Sales and Trends, quy đổi USD theo tỷ giá giữa tháng; tiền Apple thực trả lệch nhẹ do tỷ giá.`);
 N.push(`<b>Google Ads</b>: chi phí từ GA4 (liên kết Google Ads), truy vấn từng tháng. <b>Meta Ads</b>: Marketing API.`);
-N.push(`<b>Chi phí khác</b> không có API: nhập ở mục trên để lãi/lỗ sát thực tế. Lãi là trước thuế.`);
+N.push(FIXED?`<b>Chi phí khác</b> lấy từ file chi phí${REP.costs_file.closed_through?` (đã chốt đến ${mlabel(REP.costs_file.closed_through)}; các tháng sau có thể còn thiếu)`:' (chưa có dòng chốt tháng nào)'}. Lãi là trước thuế.`:`<b>Chi phí khác</b> không có API: nhập ở mục trên để lãi/lỗ sát thực tế. Lãi là trước thuế.`);
 const vt=sum(M,'play_vn_tax');if(C.home_country)N.push(`<span class="warn"><b>Thuế:</b> ${vt?`Google Play đã khấu trừ thuế ${C.home_country} $${f(-vt)} trong kỳ.`:`báo cáo Play không có dòng khấu trừ thuế ${C.home_country} nào trong kỳ.`} Doanh thu từ khách nước ngoài thường không được nền tảng khấu trừ.</span>`);
 (C.extra_notes||[]).forEach(x=>N.push(x));
 document.getElementById('notes').innerHTML=N.map(x=>`<li>${x}</li>`).join('');

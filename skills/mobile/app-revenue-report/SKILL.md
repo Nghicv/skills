@@ -44,8 +44,20 @@ when a source fails.
 ## 3. Render and hand over
 
 ```bash
-python3 scripts/render.py --config <cfg> --data <dir>/data.json --out <dir>/report.html && open <dir>/report.html
+python3 scripts/render.py --config <cfg> --data <dir>/data.json --out <dir>/report.html [--costs costs.md] && open <dir>/report.html
 ```
+
+Manual costs (tools, hosting, freelancers: anything without an API) come one of two ways:
+- **Cost file** (`--costs`, format in the `costs.py` docstring): Markdown tables of recurring and one-off
+  costs in USD or VND, plus a `Đã chốt đến tháng: YYYY-MM` line. The page shows them read-only. Use this
+  whenever the report repeats (a monthly job) or someone else keeps the costs; the file can live anywhere
+  the owner edits easily, such as a task-tracker document fetched before each run.
+- **No file**: the page seeds an editable list from `report.other_costs`, saved in that browser only.
+
+For a chat message or task comment instead of a page, `summary.py --month YYYY-MM [--costs …]` prints
+Markdown tables: that month (with the previous month beside it) and every month of the year so far. Its
+last line, `COSTS: closed` / `COSTS: open (…)`, says whether the owner has entered that month's costs;
+an automated job strips it, posts the rest, and asks the owner for costs while it is `open`.
 
 Write output to a scratch or user-chosen folder. The report holds personal financial figures:
 keep it a local file and offer, in one line, to publish it privately if they want a link.
