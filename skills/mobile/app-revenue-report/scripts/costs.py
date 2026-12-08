@@ -52,9 +52,11 @@ def _amount(s, cur):
 
 def parse_markdown(text):
     out = {"recurring": [], "one_off": [], "closed_through": None}
-    m = re.search(r"(?:đã chốt đến tháng|da chot den thang|closed through)\s*[:：]\s*\**\s*(\d{4}-\d{2})", text, re.I)
-    if m:
-        out["closed_through"] = m.group(1)
+    # Only a line that starts with the phrase counts: an example inside a sentence or a quote must not close a month.
+    for m in re.finditer(r"^[ \t*_-]*(?:đã chốt đến tháng|da chot den thang|closed through)\**\s*[:：]\s*\**\s*(\S*)",
+                         text, re.I | re.M):
+        v = m.group(1).strip("*`")
+        out["closed_through"] = v if MONTH.match(v) else None
     head = None
     for line in text.splitlines():
         line = line.strip()
