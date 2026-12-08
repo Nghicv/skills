@@ -4,8 +4,8 @@
   python3 summary.py --config cfg.json --data data.json --month YYYY-MM [--costs costs.md] [--out summary.md]
 
 Profit = net revenue (after store fees) − Google Ads − Meta Ads − manual costs (costs.py file).
-The last line is machine-readable: `COSTS: closed` or `COSTS: open (closed through …)`, telling an
-automated caller whether the owner has entered the month's manual costs yet.
+The last line is machine-readable: `COSTS: closed` or `COSTS: open (closed through …)`. A cost file without a
+closing line always counts as closed (the owner keeps costs current instead of closing each month).
 """
 import argparse
 import json
@@ -114,10 +114,10 @@ def main():
     ae = [ml(m["month"]) for m in ms if m.get("admob_src") == "ga4_estimate"]
     if ae:
         notes.append(f"AdMob {', '.join(ae)}: ước tính từ GA4 (AdMob API lỗi).")
-    is_closed = bool(closed and closed >= a.month)
+    # No closing line at all = the owner does not track closing; only a line that lags behind counts as open.
+    is_closed = closed is None or closed >= a.month
     if a.costs and not is_closed:
-        notes.append(f"Chi phí khác tháng {ml(a.month)} chưa chốt"
-                     + (f" (mới chốt đến {ml(closed)})" if closed else "") + ": lãi có thể còn thay đổi.")
+        notes.append(f"Chi phí khác tháng {ml(a.month)} chưa chốt (mới chốt đến {ml(closed)}): lãi có thể còn thay đổi.")
     if notes:
         L += ["", *("- " + n for n in notes)]
     L += ["", "COSTS: closed" if is_closed or not a.costs else f"COSTS: open (closed through {closed or 'none'})"]

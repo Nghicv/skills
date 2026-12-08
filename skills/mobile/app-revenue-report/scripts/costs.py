@@ -10,7 +10,8 @@ Markdown: any tables, recognised by their header row (column order is free, extr
 
 English headers work too (Item, Amount, Currency, From, To, Month). Currency defaults to USD. VND amounts
 may use dots or commas as thousand separators. A line `Đã chốt đến tháng: YYYY-MM` (or `Closed through:`)
-says the owner has entered every cost up to that month.
+says the owner has entered every cost up to that month (optional: without it
+no month is reported as open).
 
 JSON: {"recurring": [{name, amount, currency, from, to}], "one_off": [{month, name, amount, currency}],
        "closed_through": "YYYY-MM"}

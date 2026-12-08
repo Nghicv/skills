@@ -137,7 +137,7 @@ N.push(admobEst?`<b>AdMob là ước tính</b>: doanh thu quảng cáo GA4 ÷ ${
 const ks=Object.entries(acc).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1]);if(ks.length>1)N.push(`<b>Nguồn quảng cáo ${y}</b>: ${ks.map(([k,v])=>`${k} $${f(v)}`).join(' · ')}. Chỉ AdMob Network do Google/AdMob trả; các mạng khác trả tiền riêng cho bạn, mỗi bên một luồng thanh toán.`)})();
 N.push(`<b>App Store</b>: báo cáo Sales and Trends, quy đổi USD theo tỷ giá giữa tháng; tiền Apple thực trả lệch nhẹ do tỷ giá.`);
 N.push(`<b>Google Ads</b>: chi phí từ GA4 (liên kết Google Ads), truy vấn từng tháng. <b>Meta Ads</b>: Marketing API.`);
-N.push(FIXED?`<b>Chi phí khác</b> lấy từ file chi phí${REP.costs_file.closed_through?` (đã chốt đến ${mlabel(REP.costs_file.closed_through)}; các tháng sau có thể còn thiếu)`:' (chưa có dòng chốt tháng nào)'}. Lãi là trước thuế.`:`<b>Chi phí khác</b> không có API: nhập ở mục trên để lãi/lỗ sát thực tế. Lãi là trước thuế.`);
+N.push(FIXED?`<b>Chi phí khác</b> lấy từ file chi phí${REP.costs_file.closed_through?` (đã chốt đến ${mlabel(REP.costs_file.closed_through)}; các tháng sau có thể còn thiếu)`:''}. Lãi là trước thuế.`:`<b>Chi phí khác</b> không có API: nhập ở mục trên để lãi/lỗ sát thực tế. Lãi là trước thuế.`);
 const vt=sum(M,'play_vn_tax');if(C.home_country)N.push(`<span class="warn"><b>Thuế:</b> ${vt?`Google Play đã khấu trừ thuế ${C.home_country} $${f(-vt)} trong kỳ.`:`báo cáo Play không có dòng khấu trừ thuế ${C.home_country} nào trong kỳ.`} Doanh thu từ khách nước ngoài thường không được nền tảng khấu trừ.</span>`);
 (C.extra_notes||[]).forEach(x=>N.push(x));
 document.getElementById('notes').innerHTML=N.map(x=>`<li>${x}</li>`).join('');

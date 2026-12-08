@@ -57,7 +57,8 @@ Manual costs (tools, hosting, freelancers: anything without an API) come one of 
 For a chat message or task comment instead of a page, `summary.py --month YYYY-MM [--costs …]` prints
 Markdown tables: that month (with the previous month beside it) and every month of the year so far. Its
 last line, `COSTS: closed` / `COSTS: open (…)`, says whether the owner has entered that month's costs;
-an automated job strips it, posts the rest, and asks the owner for costs while it is `open`.
+an automated job strips it and posts the rest. The closing line is optional: owners who just keep
+recurring costs current (enter once, edit on change) leave it out, and no month is ever `open`.
 
 Write output to a scratch or user-chosen folder. The report holds personal financial figures:
 keep it a local file and offer, in one line, to publish it privately if they want a link.
