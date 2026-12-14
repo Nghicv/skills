@@ -1,6 +1,6 @@
 ---
 name: init-project
-description: Use when the user wants to start a new app, website, backend or CLI project in a product monorepo, or add a platform (android, ios, web, be, tool) to a repo created by init-project. Triggers on "init project", "/init-project android", "/init-project tool", "tạo project mới", "khởi tạo dự án", "thêm platform", "thêm app ios vào repo", "scaffold monorepo".
+description: Use when the user wants to start a new app, website, backend or CLI project in a product monorepo, or add a platform (android, ios, web, be, tool) to a repo - one created by init-project or an existing repo with code (e.g. add iOS and Android to an existing web repo without touching the web code). Triggers on "init project", "/init-project android", "/init-project tool", "tạo project mới", "khởi tạo dự án", "thêm platform", "thêm app ios vào repo", "scaffold monorepo".
 ---
 
 # init-project
@@ -28,7 +28,9 @@ For a type that is not built yet, say so and stop. Do not improvise a template.
 1. **Check the repo.** Run from the repo root. `init.py` refuses on its own, but explain the reason to the user:
    - not a git repo → ask the user to `git init` first;
    - a repo init-project did not create (an `AGENTS.md`, `CLAUDE.md`, CI workflow or platform folder without the
-     init-project marker, or any code at all) → stop. Adding platforms to foreign repos is out of scope.
+     init-project marker, or any code at all) → it refuses. To add the platform next to that code without changing
+     it, read `references/adopt.md`, tell the owner what changes at the root, and with their yes run with `--adopt`.
+     To restructure the existing code itself, use the `migrate-to-init-project` skill instead.
    - an empty repo (only README, LICENSE, `.gitignore`, `docs/`, `.github/` other than workflows), or one whose
      `AGENTS.md` contains `init-project:root`, is fine. Adding a platform there never touches existing platform
      folders; root files only get their marked blocks.
@@ -36,7 +38,7 @@ For a type that is not built yet, say so and stop. Do not improvise a template.
    Offer the defaults it names.
 3. **Generate:**
    ```sh
-   python3 <this-skill-dir>/scripts/init.py <type> --name "<Display Name>" [--id <reverse.dns>] [--tool-name <name>] [--go-module <path>]
+   python3 <this-skill-dir>/scripts/init.py <type> --name "<Display Name>" [--id <reverse.dns>] [--tool-name <name>] [--go-module <path>] [--adopt [--commit-msg]]
    ```
    It prints the files it created or changed. It writes nothing when it refuses.
 4. **Toolchain.** List the tools from the README's "Toolchain" section that are missing (`command -v`). Install them
