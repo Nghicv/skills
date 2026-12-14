@@ -1,0 +1,45 @@
+name: release-__TAG_PREFIX__
+
+on:
+  push:
+    tags:
+      - "__TAG_PREFIX__/v*"
+
+concurrency:
+  group: release-__TAG_PREFIX__
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    defaults:
+      run:
+        working-directory: __PLATFORM_ROOT__
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Record the D1 restore point
+        run: pnpm exec wrangler d1 time-travel info __D1_DATABASE__
+
+      - name: Apply D1 migrations
+        run: pnpm exec wrangler d1 migrations apply __D1_DATABASE__ --remote
+
+      - name: Deploy
+        run: pnpm exec wrangler deploy --message "${GITHUB_REF_NAME}"

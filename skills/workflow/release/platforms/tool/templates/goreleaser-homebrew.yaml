@@ -1,0 +1,10 @@
+homebrew_casks:
+  - name: __TOOL_NAME__
+    repository:
+      owner: __TAP_OWNER__
+      name: __TAP_REPO__
+    homepage: https://github.com/__REPO_OWNER__/__REPO_NAME__
+    description: __TOOL_DESCRIPTION__
+    skip_upload: true
+    url:
+      template: "https://github.com/__REPO_OWNER__/__REPO_NAME__/releases/download/{{ .Env.RELEASE_GIT_TAG }}/{{ .ArtifactName }}"
