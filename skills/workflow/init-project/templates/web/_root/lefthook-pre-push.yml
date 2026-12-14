@@ -1,0 +1,3 @@
+- name: web-test
+  root: web/
+  run: pnpm run typecheck && pnpm run test

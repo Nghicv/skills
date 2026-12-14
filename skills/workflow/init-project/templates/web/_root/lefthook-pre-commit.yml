@@ -1,0 +1,9 @@
+- name: web-biome
+  root: web/
+  glob: "**/*.{ts,tsx,js,mjs,json,css}"
+  run: node_modules/.bin/biome check --write --no-errors-on-unmatched {staged_files}
+  stage_fixed: true
+- name: web-eslint
+  root: web/
+  glob: "**/*.{ts,tsx}"
+  run: node_modules/.bin/eslint --no-warn-ignored {staged_files}

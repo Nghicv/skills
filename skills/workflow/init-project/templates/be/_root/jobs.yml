@@ -1,0 +1,15 @@
+be:
+  needs: changes
+  if: contains(fromJSON(needs.changes.outputs.changes), 'be')
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v7
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm --filter ./api --filter ./packages/shared run lint
+    - run: pnpm --filter ./api run typecheck
+    - run: pnpm --filter ./api run test

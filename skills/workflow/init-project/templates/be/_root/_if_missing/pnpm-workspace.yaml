@@ -1,0 +1,21 @@
+packages:
+  - web
+  - api
+  - packages/*
+
+catalog:
+  "@biomejs/biome": 2.6.11
+  "@eslint-community/eslint-plugin-eslint-comments": 4.8.1
+  "@types/node": 24.19.5
+  eslint: 10.17.0
+  eslint-plugin-boundaries: 7.4.5
+  typescript: 6.0.3
+  typescript-eslint: 8.75.0
+  vite: 8.4.2
+  vitest: 5.1.2
+  zod: 4.6.7
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+

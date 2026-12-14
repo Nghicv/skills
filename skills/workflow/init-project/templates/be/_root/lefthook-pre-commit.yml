@@ -1,0 +1,9 @@
+- name: be-biome
+  root: api/
+  glob: "**/*.{ts,js,mjs,json,jsonc}"
+  run: node_modules/.bin/biome check --write --no-errors-on-unmatched {staged_files}
+  stage_fixed: true
+- name: be-eslint
+  root: api/
+  glob: "**/*.ts"
+  run: node_modules/.bin/eslint --no-warn-ignored {staged_files}

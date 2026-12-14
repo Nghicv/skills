@@ -40,13 +40,17 @@ lint_binary() {
   awk -F '\t' -v dir="$1/" 'index($1, dir) == 1 { print $3; exit }' "$2/tools/agent-hooks/platforms.conf"
 }
 
+binary_installed() {
+  command -v "$1" >/dev/null || [ -f "$2/$1" ]
+}
+
 check_hooks() {
   local type=$1 repo=$2 dir=$3 probe out code binary
   binary=$(lint_binary "$dir" "$repo")
   probe=$(write_probe "$type" "text lint-probe" "$repo/$dir") || return 1
   out=$(hook_input "$probe" | "$repo/tools/agent-hooks/post-edit.sh" 2>&1)
   code=$?
-  if command -v "$binary" >/dev/null; then
+  if binary_installed "$binary" "$repo"; then
     [ "$code" -eq 2 ] || { echo "lint probe: expected exit 2, got $code: $out"; return 1; }
   else
     [ "$code" -eq 0 ] && [[ "$out" == *"not installed"* ]] || { echo "lint probe without $binary: $code $out"; return 1; }
@@ -99,4 +103,6 @@ main() {
   return "$failed"
 }
 
-main "$@"
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi
