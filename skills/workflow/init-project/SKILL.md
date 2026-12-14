@@ -16,8 +16,8 @@ Argument: the platform type, one of `android`, `ios`, `web`, `be`, `tool`.
 | Type | Folder in the repo | Status | Read before running |
 | --- | --- | --- | --- |
 | `tool` | `tools/<tool-name>/` | ready | `platforms/tool/README.md` |
-| `web` | `web/` | not built yet | – |
-| `be` | `api/` | not built yet | – |
+| `web` | `web/` | ready | `platforms/web/README.md` |
+| `be` | `api/` | ready | `platforms/be/README.md` |
 | `android` | `android/` | not built yet | – |
 | `ios` | `ios/` | ready | `platforms/ios/README.md` |
 
