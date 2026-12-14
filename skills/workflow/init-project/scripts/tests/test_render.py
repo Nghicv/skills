@@ -75,9 +75,9 @@ class RenderTreeTest(unittest.TestCase):
         self.assertFalse((self.dst / "skills/x/SKILL.md.tmpl").exists())
 
     def test_make_tokens(self) -> None:
-        tokens = make_tokens("Field Notes", "io.acme.fieldnotes", None, None)
+        tokens = make_tokens("Field Notes", "com.acme.fieldnotes", None, None)
         self.assertEqual(tokens["__APP_SLUG__"], "field-notes")
-        self.assertEqual(tokens["__APP_ID_PATH__"], "io/acme/fieldnotes")
+        self.assertEqual(tokens["__APP_ID_PATH__"], "com/acme/fieldnotes")
         self.assertEqual(tokens["__APP_NAME__"], "Field Notes")
 
 

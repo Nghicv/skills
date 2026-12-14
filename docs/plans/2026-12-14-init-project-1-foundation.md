@@ -72,7 +72,7 @@
   - `test_executable_bit_preserved`: `*.sh` keeps mode `0o755`.
   - `test_refuses_non_empty_dst`: existing file in `dst` → raises `InitError("tools/notes already exists")`, `dst` unchanged.
   - `test_unknown_token_left_fails`: fixture with `__NOPE__` → raises `InitError` naming the file (catches typos).
-  - `test_make_tokens`: `make_tokens("Field Notes", "io.acme.fieldnotes", None, None)["__APP_SLUG__"] == "field-notes"`, `["__APP_ID_PATH__"] == "io/acme/fieldnotes"`.
+  - `test_make_tokens`: `make_tokens("Field Notes", "com.acme.fieldnotes", None, None)["__APP_SLUG__"] == "field-notes"`, `["__APP_ID_PATH__"] == "com/acme/fieldnotes"`.
 - [ ] **Step 2: Run** `python3 -m unittest discover -s skills/workflow/init-project/scripts/tests -p 'test_render.py'` → FAIL.
 - [ ] **Step 3: Implement** `render_tree` (text files = UTF-8 decodable; leftover `__[A-Z_]+__` is an error) and `make_tokens`.
 - [ ] **Step 4: Run** → PASS.

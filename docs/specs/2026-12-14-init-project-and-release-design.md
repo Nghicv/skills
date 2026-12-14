@@ -129,7 +129,7 @@ Common to all platforms
 - Modules: `app`, `core:{model,common,data,database,network,designsystem,ui,testing}`,
   `feature:notes:{api,impl}` (NiA's api/impl split: `api` holds navigation keys only).
 - `build-logic/convention` plugins (application, library, compose, feature, hilt, room, test), version catalog.
-- Enforcement: `com.jraska.module.graph.assertion` rules (feature impl → other features' api only; api → nothing
+- Enforcement: `com.jraska.module.graph.assertion` rules (feature impl → other features' api only; api → nothing <!-- skill-review: allow: public Gradle plugin id -->
   feature; core → never feature/app; `maxHeight`) wired into `check`. Konsist architecture tests for class rules
   (ViewModel only in `feature/*/impl`, no `android.content.Context` in data/domain, no DAO outside `core:data`);
   Konsist is 1.0-beta, drop it if it fails on Kotlin 2.5.
