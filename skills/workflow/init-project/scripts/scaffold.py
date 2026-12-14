@@ -17,6 +17,9 @@ ANCHOR_FILES = {
 }
 
 
+IF_MISSING = "_if_missing"
+
+
 def platform_dir(kind: str, tokens: dict[str, str]) -> str:
     if kind == "tool":
         return f"tools/{tokens['__TOOL_NAME__']}"
@@ -55,9 +58,13 @@ def plan_platform(repo: Path, templates: Path, kind: str, tokens: dict[str, str]
     blocks = _root_blocks(root_src)
     extra = []
     if root_src.is_dir():
-        extra = [p for p in plan_tree(root_src, repo, tokens) if p.source not in blocks]
+        extra = [p for p in plan_tree(root_src, repo, tokens, skip=(IF_MISSING,)) if p.source not in blocks]
     check_targets_free(repo, extra)
-    return files + extra, blocks
+    optional = []
+    if (root_src / IF_MISSING).is_dir():
+        planned = plan_tree(root_src / IF_MISSING, repo, tokens)
+        optional = [p for p in planned if not (p.target.exists() or p.target.is_symlink())]
+    return files + extra + optional, blocks
 
 
 def merged_root_texts(

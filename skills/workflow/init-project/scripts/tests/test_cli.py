@@ -118,6 +118,25 @@ class ReviewFixesTest(unittest.TestCase):
             self.assertIn('glob: "**/*.go"', (repo / "lefthook.yml").read_text())
 
 
+class IfMissingTest(unittest.TestCase):
+    def test_if_missing_files_created_once_and_kept(self) -> None:
+        base = tempfile.TemporaryDirectory()
+        with base:
+            tpl = make_templates(Path(base.name))
+            write(tpl, "web/package.json", "{}")
+            write(tpl, "web/_root/_if_missing/pnpm-workspace.yaml", "packages: [web, api]\n")
+            write(tpl, "be/package.json", "{}")
+            write(tpl, "be/_root/_if_missing/pnpm-workspace.yaml", "packages: [web, api]\n")
+            tmp, repo = git_repo()
+            with tmp:
+                self.assertEqual(run_cli(repo, tpl, "web", "--name", "Notes").returncode, 0)
+                (repo / "pnpm-workspace.yaml").write_text("packages: [web, api, owner]\n")
+                result = run_cli(repo, tpl, "be", "--name", "Notes")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((repo / "pnpm-workspace.yaml").read_text(), "packages: [web, api, owner]\n")
+                self.assertFalse((repo / "_if_missing").exists())
+
+
 class CliTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

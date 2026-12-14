@@ -56,7 +56,7 @@ func  probe( ) int { return 1 }
 internal/notes/probe.go
 package notes
 
-func probe() int {
+func Probe() int {
 	return 1 // explain the number
 }
 ```
