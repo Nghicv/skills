@@ -104,7 +104,7 @@ top 200". Say that plainly in any Android report; do not imply iOS-grade precisi
 - **Compare in two directions.** vs baseline answers "has this version helped overall"; vs
   the previous measurement answers "what moved recently". Different questions — report both.
 - **Never hand-edit `rank-history.csv`.** It is generated from `measure/<date>.json`.
-- **Builds, TestFlight, What's New, review submission and release belong to `ios-release`.** Here: store text,
+- **Builds, TestFlight, What's New, review submission and release belong to `release`.** Here: store text,
   keywords, screenshots, ranks. A release asks this skill for its preflight checks; this skill never submits.
 - **Do not write to App Store Connect or Apple Ads without explicit approval.** Produce a
   review document; let the human click. Reading is fine. Exception: price changes through
