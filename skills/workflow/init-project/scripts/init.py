@@ -61,8 +61,8 @@ def initialise(args: argparse.Namespace) -> list[Path]:
     repo = state.root
     templates = Path(args.templates)
     tokens = make_tokens(args.name, args.id, args.tool_name, args.go_module)
-    if args.type == "tool":
-        validate_names(args.name, tokens["__TOOL_NAME__"])
+    tool_name = tokens["__TOOL_NAME__"] if args.type == "tool" else None
+    validate_names(args.name, tool_name, tokens["__APP_ID__"])
     root_plan = plan_root(repo, templates, tokens) if state.kind == "empty" else []
     files, blocks = plan_platform(repo, templates, args.type, tokens)
     overlay = {p.target: p.text for p in root_plan if p.text is not None}

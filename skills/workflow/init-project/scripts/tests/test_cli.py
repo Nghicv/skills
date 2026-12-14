@@ -91,6 +91,14 @@ class ReviewFixesTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("name", result.stderr)
 
+    def test_unsafe_name_rejected_for_every_type(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            result = run_cli(repo, self.templates, "ios", "--name", 'Say "hi"', "--id", "com.example.hi")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("invalid name", result.stderr)
+            self.assertEqual(status(repo), "")
+
     def test_run_from_subfolder_writes_at_git_root(self) -> None:
         tmp, repo = git_repo()
         with tmp:
