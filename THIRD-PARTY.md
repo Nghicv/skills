@@ -28,3 +28,9 @@ dưới đây (đa số qua [skills.sh](https://skills.sh): `npx skills add <sou
 | app-store-screenshots | nguồn ngoài (chưa rõ repo gốc) | bản gốc ở `~/.agents/skills`, `~/.claude/skills` symlink theo |
 
 > Khi cài mới hoặc gỡ một skill bên thứ ba, cập nhật bảng này.
+
+## Đã fork vào repo
+
+| Phần trong repo | Nguồn | Ghi chú |
+|---|---|---|
+| `skills/workflow/init-project/templates/root/.agents/skills/no-comments`, `.claude/agents/comment-reviewer.md`, `.codex/agents/comment-reviewer.toml` | pstack `no-comments` và `comment-sicko` (MIT, © 2026 Lauren Tan, https://github.com/cursor/plugins/tree/main/pstack) | Viết lại cho project sinh ra: bỏ phụ thuộc poteto-mode/architect/how/why, reviewer chỉ báo cáo, keep list theo AGENTS.md. Dòng credit nằm cuối mỗi file. |

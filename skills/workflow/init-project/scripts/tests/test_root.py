@@ -118,3 +118,42 @@ class GitHookScriptsTest(unittest.TestCase):
             for subject in ("update stuff", "Feat: x", "feat:missing space"):
                 msg.write_text(subject + "\n")
                 self.assertEqual(self.run_script("commit-msg.sh", str(msg)), 1, subject)
+
+
+CREDIT = "Adapted from pstack `no-comments` and `comment-sicko` (MIT, © 2026 Lauren Tan, https://github.com/cursor/plugins/tree/main/pstack)"
+
+
+class CommentPolicyFilesTest(unittest.TestCase):
+    root = SKILL / "templates/root"
+
+    def test_no_comments_skill_frontmatter(self) -> None:
+        lines = (self.root / ".agents/skills/no-comments/SKILL.md").read_text().splitlines()
+        self.assertEqual(lines[0], "---")
+        self.assertIn("name: no-comments", lines)
+        description = next(line for line in lines if line.startswith("description: "))
+        value = description[len("description: "):].strip('"')
+        self.assertTrue(value.startswith("Use when"))
+        self.assertLessEqual(len(value), 1024)
+
+    def test_reviewer_present_for_both_harnesses(self) -> None:
+        claude = (self.root / ".claude/agents/comment-reviewer.md").read_text().splitlines()
+        self.assertIn("name: comment-reviewer", claude)
+        codex = (self.root / ".codex/agents/comment-reviewer.toml").read_text().splitlines()
+        self.assertIn('name = "comment-reviewer"', codex)
+        self.assertTrue(any(line.startswith("description = ") for line in codex))
+        self.assertIn('developer_instructions = """', codex)
+
+    def test_claude_skill_symlink_resolves(self) -> None:
+        link = self.root / ".claude/skills/no-comments"
+        self.assertTrue(link.is_symlink())
+        self.assertTrue((link / "SKILL.md").is_file())
+
+    def test_credit_line_present(self) -> None:
+        for rel in (".agents/skills/no-comments/SKILL.md", ".claude/agents/comment-reviewer.md", ".codex/agents/comment-reviewer.toml"):
+            self.assertIn(CREDIT, (self.root / rel).read_text(), rel)
+
+    def test_rendered_repo_keeps_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "r"
+            render_tree(self.root, repo, make_tokens("Notes", None, None, None))
+            self.assertTrue((repo / ".claude/skills/no-comments/SKILL.md").is_file())
