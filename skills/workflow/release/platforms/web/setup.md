@@ -38,7 +38,9 @@ S="$(ls -d ~/.claude/skills/release ~/.agents/skills/release 2>/dev/null | head 
 2. Staging: an `env.staging` block in the wrangler config and a `deploy:staging` script passing `--env staging`.
 3. Previews per pull request: Cloudflare Workers Builds (dashboard → Worker → Settings → Builds) with non-production
    branch builds on; it is an owner step. Without it, there are no previews; never add a deploy to `ci.yml`.
-4. Local auth: `wrangler login` once on the owner's machine (or `CLOUDFLARE_API_TOKEN` in `<platform root>/.env`).
+4. Local auth: `wrangler login` once on the owner's machine. Never put `CLOUDFLARE_API_TOKEN` in the app's `.env`:
+   `next build` loads `.env`, and the deployed Worker could carry the token. If a token is needed locally, export it
+   in the shell for that one command.
 5. Trigger `tag`: `cp $S/platforms/web/templates/release-web-cloudflare.yml .github/workflows/release-<prefix>.yml`,
    replace `__TAG_PREFIX__` and `__PLATFORM_ROOT__`. GitHub secrets: `CLOUDFLARE_API_TOKEN` (Workers edit rights),
    `CLOUDFLARE_ACCOUNT_ID`. With Workers Builds also on, turn off its production-branch deploy so a push to `main`
@@ -47,7 +49,7 @@ S="$(ls -d ~/.claude/skills/release ~/.agents/skills/release 2>/dev/null | head 
 ## 4. Both
 
 - `.env.example` in the platform root lists the variable names the release needs (`RELEASE_TAG`, and
-  `CLOUDFLARE_API_TOKEN` when not using `wrangler login`); `.env`, `.env.*` and `.dev.vars` are gitignored.
+  no deploy credentials); `.env`, `.env.*`, `.dev.vars`, `.vercel/`, `.open-next/` and `.wrangler/` are gitignored.
 - The CI templates use pnpm and Node 24; `pnpm/action-setup` reads the pnpm version from `packageManager` in the root
   `package.json`. Adjust to the repo's package manager if it is not pnpm.
 - Write `<platform root>/docs/release-runbook.md` from `$S/templates/release-runbook.md`: platform root, tag prefix,

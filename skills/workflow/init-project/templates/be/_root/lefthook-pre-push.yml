@@ -1,3 +1,4 @@
 - name: be-test
   root: api/
+  glob: "**/*"
   run: pnpm run typecheck && pnpm run test

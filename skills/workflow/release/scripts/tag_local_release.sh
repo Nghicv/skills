@@ -50,10 +50,13 @@ esac
 release_tag="${RELEASE_TAG:-}"
 if [ -z "$release_tag" ] && [ -n "$env_file" ] && [ -f "$env_file" ]; then
   release_tag="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}RELEASE_TAG[[:space:]]*=[[:space:]]*//p' "$env_file" \
-    | tail -n 1 | tr -d "\"'" | tr '[:upper:]' '[:lower:]')"
+    | tail -n 1 | sed 's/[[:space:]]*#.*$//; s/[[:space:]]*$//' | tr -d "\"'" | tr '[:upper:]' '[:lower:]')"
 fi
 
 release_tag="$(tr '[:upper:]' '[:lower:]' <<<"$release_tag")"
+case "$release_tag" in
+  0|no|off) release_tag=false ;;
+esac
 
 tag="${prefix:+$prefix/}local/v$version${build:+-b$build}"
 

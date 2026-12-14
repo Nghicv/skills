@@ -1,3 +1,4 @@
 - name: web-test
   root: web/
+  glob: "**/*"
   run: pnpm run typecheck && pnpm run test

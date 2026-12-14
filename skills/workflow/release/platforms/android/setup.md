@@ -25,7 +25,9 @@ From the platform root:
    - `gradle_dir`: the Gradle root relative to the platform root (`.` normally).
    - `module`, `flavor`: the app module and the flavor that ships (`""` when there are none).
    - `version_code_property` / `version_name_property`: see step 3, or `nil` to keep versions in the build file.
-4. `.gitignore` covers `fastlane/.env`, `*.jks`, `*.keystore`, `service-account*.json`, `fastlane/report.xml`.
+4. `.gitignore` covers `fastlane/.env`, `*.jks`, `*.keystore`, `service-account*.json`, `**/fastlane/report.xml`,
+   `**/fastlane/README.md`, `vendor/bundle/`, `.bundle/` (fastlane and `bundler-cache` write them; the release refuses an
+   untracked file).
 
 ## 3. Versions
 

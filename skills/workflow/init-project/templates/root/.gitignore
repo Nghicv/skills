@@ -21,3 +21,11 @@ DerivedData/
 .gradle/
 local.properties
 coverage/
+vendor/bundle/
+.bundle/
+**/fastlane/report.xml
+**/fastlane/README.md
+**/fastlane/test_output/
+.wrangler/
+.open-next/
+.vercel/

@@ -76,7 +76,7 @@ class ReviewFixesTest(unittest.TestCase):
     def test_bad_tool_names_rejected(self) -> None:
         tmp, repo = git_repo()
         with tmp:
-            for args in (["--tool-name", "../../escaped"], ["--name", "!!!"], ["--tool-name", "Big"]):
+            for args in (["--tool-name", "../../escaped"], ["--name", "!!!"], ["--tool-name", "Big"], ["--tool-name", "ios"], ["--tool-name", "agent-hooks"]):
                 argv = ["tool", "--name", "Notes", *args] if args[0] != "--name" else ["tool", *args]
                 result = run_cli(repo, self.templates, *argv)
                 self.assertEqual(result.returncode, 1, args)
@@ -98,6 +98,12 @@ class ReviewFixesTest(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("invalid name", result.stderr)
             self.assertEqual(status(repo), "")
+
+    def test_tool_ignores_derived_app_id(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            result = run_cli(repo, self.templates, "tool", "--name", "2048 Game", "--tool-name", "game")
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_run_from_subfolder_writes_at_git_root(self) -> None:
         tmp, repo = git_repo()

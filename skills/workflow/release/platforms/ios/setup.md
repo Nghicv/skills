@@ -36,7 +36,8 @@ Follow `references/setup-new-app.md` inside the platform root (`$S/platforms/ios
 | `MATCH_PASSWORD` | passphrase of the match repo |
 | `RELEASE_TAG` | optional; `false` turns off the local release tag |
 
-Check that `.gitignore` covers `fastlane/.env`, `*.p8`, `*.p12`, `build/`.
+Check that `.gitignore` covers `fastlane/.env`, `*.p8`, `*.p12`, `build/`, `**/fastlane/report.xml`,
+`**/fastlane/README.md`, `vendor/bundle/`, `.bundle/`.
 
 ## 4. Runbook
 

@@ -22,13 +22,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Generate the Xcode project when XcodeGen owns it
+        run: |
+          if [ -f project.yml ]; then
+            xcodegen generate
+          fi
+
       - name: Check the tag matches MARKETING_VERSION
         run: |
           version="${GITHUB_REF_NAME#__TAG_PREFIX__/v}"
-          if ! grep -q "MARKETING_VERSION = ${version};" "__XCODEPROJ__/project.pbxproj"; then
-            echo "::error::tag ${GITHUB_REF_NAME} does not match MARKETING_VERSION in __XCODEPROJ__"
-            exit 1
+          if [ -f project.yml ]; then
+            source="project.yml"
+            grep -Eq "MARKETING_VERSION: \"?${version}\"?$" project.yml && exit 0
+          else
+            source="__XCODEPROJ__"
+            grep -q "MARKETING_VERSION = ${version};" "__XCODEPROJ__/project.pbxproj" && exit 0
           fi
+          echo "::error::tag ${GITHUB_REF_NAME} does not match MARKETING_VERSION in ${source}"
+          exit 1
 
       - name: Write the App Store Connect key
         env:

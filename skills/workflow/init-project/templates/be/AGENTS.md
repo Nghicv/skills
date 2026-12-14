@@ -37,8 +37,7 @@ with `--frozen-lockfile`. Then, inside `api/`:
 | Type check | `pnpm typecheck` |
 | Tests (Workers runtime, local D1) | `pnpm test` |
 | New migration after a table change | `pnpm db:generate` |
-| Apply migrations to the real database | `pnpm db:migrate:remote` |
-| Deploy | `pnpm deploy` (see the release docs) |
+| Apply migrations to the real database, deploy | only through `/release be` (plan, approval, migrations first, staging first) |
 
 CI runs lint, type check and tests on every PR that touches `api/` or `packages/shared/`.
 
