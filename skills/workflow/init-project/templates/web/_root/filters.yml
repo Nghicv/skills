@@ -1,0 +1,1 @@
+web: ['web/**', 'packages/shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'biome.json']
