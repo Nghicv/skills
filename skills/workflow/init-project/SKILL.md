@@ -18,7 +18,7 @@ Argument: the platform type, one of `android`, `ios`, `web`, `be`, `tool`.
 | `tool` | `tools/<tool-name>/` | ready | `platforms/tool/README.md` |
 | `web` | `web/` | ready | `platforms/web/README.md` |
 | `be` | `api/` | ready | `platforms/be/README.md` |
-| `android` | `android/` | not built yet | – |
+| `android` | `android/` | ready | `platforms/android/README.md` |
 | `ios` | `ios/` | ready | `platforms/ios/README.md` |
 
 For a type that is not built yet, say so and stop. Do not improvise a template.
