@@ -65,6 +65,7 @@ repo này — xem danh sách và cách cài lại ở [THIRD-PARTY.md](THIRD-PAR
 - [`investigate-bug`](skills/workflow/investigate-bug/SKILL.md) — điều tra bug tới root cause có bằng chứng, đề xuất fix nhưng chờ duyệt trước khi sửa code.
 - [`quick-fix`](skills/workflow/quick-fix/SKILL.md) — fix nhanh gọn cho bug nhỏ/đã hiểu rõ, bỏ qua TDD và planning nhiều bước.
 - [`provide-info`](skills/workflow/provide-info/SKILL.md) — trả lời/giải thích về codebase ở chế độ read-only, không sửa code.
+- [`init-project`](skills/workflow/init-project/SKILL.md) — khởi tạo monorepo sản phẩm hoặc thêm platform (android, ios, web, be, tool): template theo feature có feature mẫu `notes`, AGENTS.md + docs kiến trúc/convention, hook Claude/Codex (lint chặn, comment chỉ nhắc), skill `/no-comments` fork từ pstack, lefthook, CI một workflow. Hiện mới có template `tool` (Go).
 - [`to-skill`](skills/workflow/to-skill/SKILL.md) — đóng gói quy trình vừa làm thành skill, gộp vào skill có sẵn, hoặc thiết kế skill mới, ngay trong repo này: khái quát hoá bỏ chi tiết dự án, viết theo `writing-for-agents`, soát bằng `skill-review`, chạy thử bằng `skill-creator` khi đáng.
 
 ### tools

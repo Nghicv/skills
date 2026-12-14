@@ -1,0 +1,3 @@
+- name: tool-__TOOL_NAME__-test
+  root: tools/__TOOL_NAME__/
+  run: go test ./...

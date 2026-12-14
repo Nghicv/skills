@@ -1,0 +1,8 @@
+- name: tool-__TOOL_NAME__-gofmt
+  root: tools/__TOOL_NAME__/
+  glob: "**/*.go"
+  run: test -z "$(gofmt -l {staged_files})" || { gofmt -l {staged_files}; exit 1; }
+- name: tool-__TOOL_NAME__-lint
+  root: tools/__TOOL_NAME__/
+  glob: "**/*.go"
+  run: golangci-lint run --new-from-rev=HEAD ./...
