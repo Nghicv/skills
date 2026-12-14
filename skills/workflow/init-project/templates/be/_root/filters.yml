@@ -1,0 +1,1 @@
+be: ['api/**', 'packages/shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'biome.json']
