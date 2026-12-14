@@ -1,0 +1,12 @@
+- name: ios-swiftlint
+  root: ios/
+  glob: "**/*.swift"
+  run: swiftlint lint --strict --quiet --config .swiftlint.yml {staged_files}
+- name: ios-swift-format
+  root: ios/
+  glob: "**/*.swift"
+  run: swift format lint --strict {staged_files}
+- name: ios-dependencies
+  root: ios/
+  glob: "**/Package.swift"
+  run: scripts/check-dependencies.sh
