@@ -128,6 +128,16 @@ class CliTest(unittest.TestCase):
             self.assertEqual(dirty.returncode, 1)
             self.assertIn("a.go:1: // why", dirty.stdout)
 
+    def test_all_mode_skips_gitignored_files(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            write(repo, ".gitignore", "gen.d.ts\n")
+            write(repo, "web/gen.d.ts", "// generated\n")
+            write(repo, "web/a.ts", "export const a = 1\n")
+            script = SKILL / "templates/root/tools/agent-hooks/comment_hint.py"
+            result = subprocess.run([sys.executable, str(script), "--all", str(repo / "web")], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

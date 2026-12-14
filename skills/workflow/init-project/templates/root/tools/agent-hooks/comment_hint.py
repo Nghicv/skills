@@ -203,9 +203,23 @@ def iter_source_files(root: Path):
                 yield Path(dirpath) / name
 
 
+def ignored_by_git(root: Path, paths: list[Path]) -> set[Path]:
+    if not paths:
+        return set()
+    result = subprocess.run(
+        ["git", "-C", str(root), "check-ignore", "--stdin"],
+        input="\n".join(str(p) for p in paths),
+        capture_output=True,
+        text=True,
+    )
+    return {Path(line) for line in result.stdout.splitlines()}
+
+
 def scan_all(root: Path) -> int:
     found = 0
-    for path in iter_source_files(root):
+    paths = list(iter_source_files(root))
+    ignored = ignored_by_git(root, paths)
+    for path in (p for p in paths if p not in ignored):
         for comment in find_comments(str(path), path.read_text(encoding="utf-8", errors="replace")):
             print(f"{path}:{comment.line}: {comment.text.splitlines()[0]}")
             found += 1
