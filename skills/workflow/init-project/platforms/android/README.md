@@ -69,5 +69,5 @@ fun  probe( ) = 1
 
 ```text comment-probe
 core/model/src/main/kotlin/Probe.kt
-fun probe(): Int = 1 // explain the number
+fun probe(value: Int): Int = value + 1 // explain the number
 ```
