@@ -68,6 +68,12 @@ class RenderTreeTest(unittest.TestCase):
         self.assertTrue((self.dst / "link").is_symlink())
         self.assertEqual(os.readlink(self.dst / "link"), "real")
 
+    def test_tmpl_suffix_stripped(self) -> None:
+        write(self.src, "skills/x/SKILL.md.tmpl", "name: x")
+        render_tree(self.src, self.dst, TOKENS)
+        self.assertTrue((self.dst / "skills/x/SKILL.md").is_file())
+        self.assertFalse((self.dst / "skills/x/SKILL.md.tmpl").exists())
+
     def test_make_tokens(self) -> None:
         tokens = make_tokens("Field Notes", "io.acme.fieldnotes", None, None)
         self.assertEqual(tokens["__APP_SLUG__"], "field-notes")

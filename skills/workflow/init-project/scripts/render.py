@@ -8,6 +8,7 @@ from pathlib import Path
 
 TOKEN = re.compile(r"__[A-Z][A-Z0-9_]*__")
 IGNORED = {".DS_Store", "__pycache__"}
+TEMPLATE_SUFFIX = ".tmpl"
 
 
 class InitError(Exception):
@@ -79,6 +80,8 @@ def plan_tree(src: Path, dst: Path, tokens: dict[str, str], skip: tuple[str, ...
     planned = []
     for source in _walk(src, skip):
         rel = substitute(source.relative_to(src).as_posix(), tokens)
+        if rel.endswith(TEMPLATE_SUFFIX):
+            rel = rel[: -len(TEMPLATE_SUFFIX)]
         text = _read_text(source)
         if text is not None:
             text = substitute(text, tokens)

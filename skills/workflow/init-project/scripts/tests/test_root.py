@@ -127,7 +127,7 @@ class CommentPolicyFilesTest(unittest.TestCase):
     root = SKILL / "templates/root"
 
     def test_no_comments_skill_frontmatter(self) -> None:
-        lines = (self.root / ".agents/skills/no-comments/SKILL.md").read_text().splitlines()
+        lines = (self.root / ".agents/skills/no-comments/SKILL.md.tmpl").read_text().splitlines()
         self.assertEqual(lines[0], "---")
         self.assertIn("name: no-comments", lines)
         description = next(line for line in lines if line.startswith("description: "))
@@ -146,10 +146,10 @@ class CommentPolicyFilesTest(unittest.TestCase):
     def test_claude_skill_symlink_resolves(self) -> None:
         link = self.root / ".claude/skills/no-comments"
         self.assertTrue(link.is_symlink())
-        self.assertTrue((link / "SKILL.md").is_file())
+        self.assertTrue((link / "SKILL.md.tmpl").is_file())
 
     def test_credit_line_present(self) -> None:
-        for rel in (".agents/skills/no-comments/SKILL.md", ".claude/agents/comment-reviewer.md", ".codex/agents/comment-reviewer.toml"):
+        for rel in (".agents/skills/no-comments/SKILL.md.tmpl", ".claude/agents/comment-reviewer.md", ".codex/agents/comment-reviewer.toml"):
             self.assertIn(CREDIT, (self.root / rel).read_text(), rel)
 
     def test_rendered_repo_keeps_symlink(self) -> None:
