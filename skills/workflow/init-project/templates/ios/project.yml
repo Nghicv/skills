@@ -1,0 +1,77 @@
+name: App
+options:
+  bundleIdPrefix: __APP_ID__
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+packages:
+  Core:
+    path: Packages/Core
+  DesignSystem:
+    path: Packages/DesignSystem
+  Notes:
+    path: Packages/Features/Notes
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    settings:
+      base:
+        PRODUCT_NAME: App
+        PRODUCT_BUNDLE_IDENTIFIER: __APP_ID__
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "__APP_NAME__"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: Core
+        product: Core
+      - package: DesignSystem
+        product: DesignSystem
+      - package: Notes
+        product: NotesInterface
+      - package: Notes
+        product: Notes
+      - package: Notes
+        product: NotesUI
+  AppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - AppUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __APP_ID__.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: App
+    dependencies:
+      - target: App
+schemes:
+  App:
+    build:
+      targets:
+        App: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - package: Notes/NotesTests
+        - package: Notes/NotesUITests
+        - package: Core/CoreTests
+        - AppUITests
