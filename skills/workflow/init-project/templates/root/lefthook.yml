@@ -1,0 +1,18 @@
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secret-guard
+      run: tools/agent-hooks/secret-guard.sh {staged_files}
+    # init-project:lefthook-pre-commit
+
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: tools/agent-hooks/commit-msg.sh {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    # init-project:lefthook-pre-push
