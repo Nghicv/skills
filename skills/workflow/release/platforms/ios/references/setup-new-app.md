@@ -17,7 +17,7 @@ S="$(ls -d ~/.claude/skills/release ~/.agents/skills/release 2>/dev/null | head 
 4. Add `import "Releasefile"` near the top of `fastlane/Fastfile`. Keep the ASO lanes (`pull_metadata`,
    `push_metadata`) in the Fastfile; do not merge them into the Releasefile.
 5. `cp $S/templates/Matchfile fastlane/` and set `team_id`.
-6. `fastlane/.env.example` lists `<PREFIX>_KEY_ID`, `<PREFIX>_ISSUER_ID`, `<PREFIX>_KEY_PATH`, `MATCH_PASSWORD`;
+6. `cp $S/templates/.env.example fastlane/` (rename `APP_ASC` to the `key_env` prefix): it lists `<PREFIX>_KEY_ID`, `<PREFIX>_ISSUER_ID`, `<PREFIX>_KEY_PATH`, `MATCH_PASSWORD`, `RELEASE_TAG`;
    `fastlane/.env` is gitignored. `build/` is gitignored.
 7. `bundle exec fastlane lanes` loads without errors, `release_status` prints the app.
 

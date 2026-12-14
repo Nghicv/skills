@@ -1,0 +1,53 @@
+name: release-__TAG_PREFIX__
+
+on:
+  push:
+    tags:
+      - "__TAG_PREFIX__/v*"
+
+concurrency:
+  group: release-__TAG_PREFIX__
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: __PLATFORM_ROOT__
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches MARKETING_VERSION
+        run: |
+          version="${GITHUB_REF_NAME#__TAG_PREFIX__/v}"
+          if ! grep -q "MARKETING_VERSION = ${version};" "__XCODEPROJ__/project.pbxproj"; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match MARKETING_VERSION in __XCODEPROJ__"
+            exit 1
+          fi
+
+      - name: Write the App Store Connect key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc_key.p8"
+
+      - run: bundle install
+
+      - name: Build and upload to TestFlight
+        env:
+          __ASC_KEY_ENV___KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          __ASC_KEY_ENV___ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          __ASC_KEY_ENV___KEY_PATH: ${{ runner.temp }}/asc_key.p8
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_KEYCHAIN_PASSWORD: ${{ secrets.MATCH_KEYCHAIN_PASSWORD }}
+        run: bundle exec fastlane ios beta
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc_key.p8"
