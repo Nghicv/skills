@@ -1,0 +1,249 @@
+require "supply"
+
+ANDROID = {
+  package_name: "com.example.app",
+  gradle_dir: ".",
+  module: "app",
+  flavor: "",
+  version_code_property: "releaseVersionCode",
+  version_name_property: "releaseVersionName",
+}.freeze
+
+ANDROID_ROOT = File.expand_path("..", __dir__)
+ANDROID_GRADLE_DIR = File.expand_path(ANDROID[:gradle_dir], ANDROID_ROOT)
+PLAY_TRACKS = %w[internal alpha beta production].freeze
+
+def apply?(options)
+  options[:apply].to_s == "true"
+end
+
+def play_credentials
+  data = ENV["PLAY_JSON_KEY_DATA"].to_s
+  path = ENV["PLAY_JSON_KEY_PATH"].to_s
+  return { json_key_data: data } unless data.empty?
+  return { json_key: File.expand_path(path) } unless path.empty?
+
+  UI.user_error!("Set PLAY_JSON_KEY_PATH in fastlane/.env (or PLAY_JSON_KEY_DATA in CI): cp fastlane/.env.example fastlane/.env")
+end
+
+def play_edit(commit: false)
+  client = Supply::Client.make_from_config(params: play_credentials.merge(timeout: 300))
+  service = client.client
+  package = ANDROID[:package_name]
+  edit = service.insert_edit(package)
+  result = yield(service, edit.id)
+  commit ? service.commit_edit(package, edit.id) : service.delete_edit(package, edit.id)
+  result
+end
+
+def play_tracks
+  play_edit { |service, edit_id| service.list_edit_tracks(ANDROID[:package_name], edit_id).tracks || [] }
+end
+
+def next_version_code
+  codes = play_tracks.flat_map { |track| (track.releases || []).flat_map { |release| release.version_codes || [] } }
+  (codes.map(&:to_i).max || 0) + 1
+end
+
+def describe_release(track_name, release)
+  fraction = release.user_fraction ? " #{(release.user_fraction * 100).round(2)}%" : ""
+  "#{track_name}: #{release.name || '-'} codes #{(release.version_codes || []).join(',')} #{release.status}#{fraction}"
+end
+
+def require_clean_tree
+  dirty = sh("git", "-C", ANDROID_ROOT, "status", "--porcelain", log: false)
+          .lines.reject { |line| line.strip.end_with?(".DS_Store") }
+  UI.user_error!("Commit or stash first, the build must match a commit:\n#{dirty.join}") unless dirty.empty?
+end
+
+def signing_properties
+  path = ENV["ANDROID_KEYSTORE_PATH"].to_s
+  return {} if path.empty?
+
+  %w[ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD].each do |name|
+    UI.user_error!("Missing #{name} in fastlane/.env") if ENV[name].to_s.empty?
+  end
+  UI.user_error!("No keystore at #{path}") unless File.exist?(File.expand_path(path))
+  {
+    "android.injected.signing.store.file" => File.expand_path(path),
+    "android.injected.signing.store.password" => ENV["ANDROID_KEYSTORE_PASSWORD"],
+    "android.injected.signing.key.alias" => ENV["ANDROID_KEY_ALIAS"],
+    "android.injected.signing.key.password" => ENV["ANDROID_KEY_PASSWORD"],
+  }
+end
+
+def version_properties(options)
+  properties = {}
+  code = options[:version_code]
+  if ANDROID[:version_code_property]
+    properties[ANDROID[:version_code_property]] = (code || next_version_code).to_s
+  elsif code
+    UI.important("version_code:#{code} ignored: the build file sets versionCode (version_code_property is nil)")
+  end
+  if options[:version_name] && ANDROID[:version_name_property]
+    properties[ANDROID[:version_name_property]] = options[:version_name].to_s
+  elsif ANDROID[:version_name_property]
+    UI.user_error!("Pass version_name:x.y.z")
+  end
+  properties
+end
+
+def skip_listing
+  { skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true }
+end
+
+def metadata_dir
+  File.join(__dir__, "metadata/android")
+end
+
+def changelogs_present?
+  !Dir[File.join(metadata_dir, "*/changelogs/*.txt")].empty?
+end
+
+def fraction(value)
+  rollout = value.to_s
+  UI.user_error!("Pass rollout:<fraction> between 0 and 1, e.g. rollout:0.1 for 10%, rollout:1 for everyone") unless rollout.match?(/\A(0(\.\d+)?|1(\.0+)?)\z/) && rollout.to_f.positive?
+  rollout.to_f
+end
+
+def find_release(track_name, status, version_code = nil)
+  play_edit do |service, edit_id|
+    track = service.get_edit_track(ANDROID[:package_name], edit_id, track_name)
+    releases = (track.releases || []).select { |release| release.status == status }
+    releases = releases.select { |release| release.version_codes.to_a.map(&:to_s).include?(version_code.to_s) } if version_code
+    UI.user_error!("No #{status} release on #{track_name}#{version_code ? " with code #{version_code}" : ''}") if releases.empty?
+    UI.user_error!("Several #{status} releases on #{track_name}; pass version_code:N") if releases.size > 1
+    releases.first
+  end
+end
+
+def commit_release(track_name, release)
+  play_edit(commit: true) do |service, edit_id|
+    track = Google::Apis::AndroidpublisherV3::Track.new(track: track_name, releases: [release])
+    service.update_edit_track(ANDROID[:package_name], edit_id, track_name, track)
+  end
+end
+
+platform :android do
+  desc "Read-only: every release on every Play track with its status and rollout"
+  lane :status do
+    tracks = play_tracks
+    UI.message("No release on any track yet") if tracks.empty?
+    tracks.each do |track|
+      (track.releases || []).each { |release| UI.message(describe_release(track.track, release)) }
+    end
+    UI.message("Next version code: #{next_version_code}")
+  end
+
+  desc "Build the release AAB. version_name:x.y.z [version_code:N]"
+  lane :build_aab do |options|
+    require_clean_tree
+    properties = signing_properties.merge(version_properties(options))
+    gradle(
+      task: ":#{ANDROID[:module]}:bundle",
+      flavor: ANDROID[:flavor],
+      build_type: "Release",
+      project_dir: ANDROID_GRADLE_DIR,
+      properties: properties,
+      print_command: false
+    )
+    aab = lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH] || UI.user_error!("The build produced no AAB")
+    UI.success("Built #{aab} (version code #{properties[ANDROID[:version_code_property]] || 'from the build file'})")
+    aab
+  end
+
+  desc "Build and upload to the internal track. version_name:x.y.z [version_code:N] [upload:false] [draft:true]"
+  lane :internal do |options|
+    aab = build_aab(options)
+    next UI.success("Not uploaded (upload:false)") if options[:upload].to_s == "false"
+
+    mapping = lane_context[SharedValues::GRADLE_MAPPING_TXT_OUTPUT_PATH]
+    upload_to_play_store(
+      **play_credentials, **skip_listing,
+      package_name: ANDROID[:package_name],
+      track: "internal",
+      release_status: options[:draft].to_s == "true" ? "draft" : "completed",
+      metadata_path: metadata_dir,
+      aab: aab,
+      mapping: mapping && File.exist?(mapping) ? mapping : nil,
+      skip_upload_changelogs: !changelogs_present?
+    )
+    play_tracks.select { |track| track.track == "internal" }.each do |track|
+      (track.releases || []).each { |release| UI.success(describe_release("internal", release)) }
+    end
+  end
+
+  desc "Promote a release to another track. from:internal to:alpha|beta|production version_code:N rollout:<0..1> apply:true"
+  lane :promote do |options|
+    from = options[:from] || UI.user_error!("Pass from:<track>")
+    to = options[:to] || UI.user_error!("Pass to:<track>")
+    code = options[:version_code] || UI.user_error!("Pass version_code:N (see the status lane)")
+    UI.user_error!("Pass rollout: for #{to}; there is no default") if to == "production" && options[:rollout].nil?
+    rollout = options[:rollout].nil? ? 1.0 : fraction(options[:rollout])
+    find_release(from, "completed", code)
+    plan = rollout < 1 ? "staged rollout to #{(rollout * 100).round(2)}%" : "to everyone on #{to}"
+    UI.important("Plan: promote version code #{code} from #{from} to #{to}, #{plan}")
+    next UI.important("Dry run. Re-run with apply:true") unless apply?(options)
+
+    upload_to_play_store(
+      **play_credentials, **skip_listing,
+      package_name: ANDROID[:package_name],
+      track: from,
+      track_promote_to: to,
+      version_code: code.to_i,
+      rollout: rollout < 1 ? rollout.to_s : nil,
+      track_promote_release_status: "completed",
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_changelogs: true
+    )
+    UI.success("Version code #{code} promoted to #{to}")
+  end
+
+  desc "Change the rollout of a staged release. track:production rollout:<0..1> [version_code:N] apply:true"
+  lane :rollout do |options|
+    track = options[:track] || "production"
+    rollout = fraction(options[:rollout])
+    release = find_release(track, "inProgress", options[:version_code])
+    UI.important("Plan: #{describe_release(track, release)} → #{rollout >= 1 ? 'everyone (completed)' : "#{(rollout * 100).round(2)}%"}")
+    next UI.important("Dry run. Re-run with apply:true") unless apply?(options)
+
+    upload_to_play_store(
+      **play_credentials, **skip_listing,
+      package_name: ANDROID[:package_name],
+      track: track,
+      rollout: rollout.to_s,
+      version_code: release.version_codes.max.to_i,
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_changelogs: true
+    )
+    UI.success("Rollout on #{track} set to #{(rollout * 100).round(2)}%")
+  end
+
+  desc "Halt a staged rollout. track:production [version_code:N] apply:true"
+  lane :halt do |options|
+    track = options[:track] || "production"
+    release = find_release(track, "inProgress", options[:version_code])
+    UI.important("Plan: halt #{describe_release(track, release)}")
+    next UI.important("Dry run. Re-run with apply:true") unless apply?(options)
+
+    release.status = "halted"
+    commit_release(track, release)
+    UI.success("Halted #{track} rollout of #{release.version_codes.join(',')}")
+  end
+
+  desc "Resume a halted rollout. track:production rollout:<0..1> [version_code:N] apply:true"
+  lane :resume do |options|
+    track = options[:track] || "production"
+    rollout = fraction(options[:rollout])
+    release = find_release(track, "halted", options[:version_code])
+    UI.important("Plan: resume #{describe_release(track, release)} at #{(rollout * 100).round(2)}%")
+    next UI.important("Dry run. Re-run with apply:true") unless apply?(options)
+
+    release.status = rollout >= 1 ? "completed" : "inProgress"
+    release.user_fraction = rollout >= 1 ? nil : rollout
+    commit_release(track, release)
+    UI.success("Resumed #{track} rollout of #{release.version_codes.join(',')}")
+  end
+end
