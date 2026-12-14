@@ -12,7 +12,7 @@ C_FAMILY = {".kt", ".kts", ".swift", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs
 HASH_FAMILY = {".py", ".sh", ".bash", ".yml", ".yaml", ".toml"}
 SKIP_DIRS = {".git", "node_modules", ".build", "build", "DerivedData", ".gradle", ".next", "dist", "coverage"}
 DIRECTIVE = re.compile(
-    r"^(swiftlint:|swift-format-ignore|go:|nolint|biome-ignore|eslint-disable|eslint-enable|@ts-expect-error|"
+    r"^(swiftlint:|swift-format-ignore|swift-tools-version:|go:|nolint|biome-ignore|eslint-disable|eslint-enable|@ts-expect-error|"
     r"MARK:|init-project:|>>> init-project:|<<< init-project:|noqa|type: ?ignore|shellcheck |prettier-ignore|"
     r"@formatter:|language=)"
 )

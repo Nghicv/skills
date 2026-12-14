@@ -55,6 +55,9 @@ class FindCommentsTest(unittest.TestCase):
         ])
         self.assertEqual(texts("a.ts", source), [])
 
+    def test_swift_tools_version_kept(self) -> None:
+        self.assertEqual(texts("Package.swift", "// swift-tools-version: 6.4\nimport PackageDescription\n"), [])
+
     def test_link_comment_kept(self) -> None:
         self.assertEqual(texts("a.go", "x := 1 // works around https://github.com/x/y/issues/1\n"), [])
 
