@@ -4,7 +4,10 @@ set -euo pipefail
 subject=$(head -n 1 "$1")
 pattern='^(feat|fix|refactor|perf|test|docs|build|ci|chore|revert)(\([a-z0-9:/-]+\))?!?: .+'
 
-if [[ "$subject" =~ $pattern || "$subject" == Merge\ * || "$subject" == fixup!* ]]; then
+if [[ "$subject" =~ $pattern || "$subject" == Merge\ * || "$subject" == Revert\ \"* ]]; then
+  exit 0
+fi
+if [[ "$subject" == fixup!\ * || "$subject" == squash!\ * || "$subject" == amend!\ * ]]; then
   exit 0
 fi
 

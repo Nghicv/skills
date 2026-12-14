@@ -117,6 +117,17 @@ class PostEditTest(unittest.TestCase):
             self.assertEqual(run_post_edit(claude_payload(path), repo), (0, "", ""))
 
 
+class SilentLintTest(unittest.TestCase):
+    def test_silent_lint_failure_still_blocks(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            write(repo, "tools/agent-hooks/platforms.conf", "tools/cli/**/*.go\tgrep -q BAD {file} && exit 1 || exit 0\tgrep\n")
+            path = write(repo, "tools/cli/a.go", "BAD\n")
+            code, _, err = run_post_edit(claude_payload(path), repo)
+            self.assertEqual(code, 2)
+            self.assertIn("tools/cli/a.go: lint exited 1", err)
+
+
 class StopTest(unittest.TestCase):
     def test_stop_respects_stop_hook_active(self) -> None:
         tmp, repo = setup_repo()

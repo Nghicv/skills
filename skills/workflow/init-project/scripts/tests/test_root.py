@@ -108,7 +108,7 @@ class GitHookScriptsTest(unittest.TestCase):
     def test_commit_msg_accepts_conventional(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             msg = Path(tmp) / "MSG"
-            for subject in ("feat(tool:notes): add rm", "fix: crash", "refactor!: drop v1", "Merge branch 'x'"):
+            for subject in ("feat(tool:notes): add rm", "fix: crash", "refactor!: drop v1", "Merge branch 'x'", 'Revert "feat: x"', "squash! fix: crash", "amend! fix: crash", "fixup! fix: crash"):
                 msg.write_text(subject + "\n\nbody\n")
                 self.assertEqual(self.run_script("commit-msg.sh", str(msg)), 0, subject)
 

@@ -35,6 +35,13 @@ markers is never touched.
 | `hook-platforms` | `tools/agent-hooks/platforms.conf` | `<glob>\t<lint command with {file}>\t<binary>` |
 
 Other files under `_root/` (for example `.claude/rules/<type>.md`) are rendered as new files at the repo root.
+Files under `_root/_if_missing/` are created only when the repo does not have them yet; use it for files several
+platforms share (the JS workspace root, `packages/shared`).
+
+In `platforms.conf` commands, `{file}` is replaced by an already shell-quoted absolute path. Write it bare, never
+`"{file}"`. The command runs with `sh -c` from the repo root; a non-zero exit blocks the agent, with the output (or
+`<file>: lint exited <code>` when there is none) as the reason. A command over its time budget is killed with its
+whole process group.
 
 ## Adding an anchor
 

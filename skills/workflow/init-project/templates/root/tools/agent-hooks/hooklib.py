@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -96,13 +98,19 @@ def lint_file(path: Path, platform: Platform, repo: Path, timeout: float) -> tup
     if not binary_available(platform.binary, repo):
         return None, f"note: {platform.binary} not installed, skipped"
     command = platform.command.replace("{file}", shlex.quote(str(path)))
+    rel = path.relative_to(repo).as_posix()
+    process = subprocess.Popen(
+        command, shell=True, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True
+    )
     try:
-        result = subprocess.run(command, shell=True, cwd=repo, capture_output=True, text=True, timeout=timeout)
+        output, _ = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        return None, f"note: lint of {path.relative_to(repo)} timed out after {timeout:.0f}s, skipped"
-    if result.returncode == 0:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        return None, f"note: lint of {rel} timed out after {timeout:.0f}s, skipped"
+    if process.returncode == 0:
         return None, None
-    lines = (result.stdout + result.stderr).strip().splitlines()
+    lines = output.strip().splitlines() or [f"{rel}: lint exited {process.returncode}"]
     return "\n".join(lines[:MAX_LINT_LINES]), None
 
 
