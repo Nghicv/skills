@@ -22,6 +22,20 @@ returns a `Result` instead of throwing. Zod schemas shared with `api/` live in `
 A feature imports another feature only through its `index.ts`. `src/shared/` never imports a feature.
 Both are enforced by eslint-plugin-boundaries (`eslint.config.mjs`).
 
+## Changing `packages/shared`
+
+`packages/shared/` is the contract between `api/` and `web/`; both type-check and test against it, and CI runs both
+jobs when it changes.
+
+- `api/` owns the data: a field the web needs that the API does not return yet is an API change. Make it in `api/`
+  too, keeping to `api/AGENTS.md`, or ask first if the task was web only.
+- Keep the change backward compatible: a new field is optional or has a default (`.default(false)`) until both sides
+  use it. Never rename or remove a field in the same change that stops using it.
+- After the change run `pnpm typecheck && pnpm test` from the repo root (it covers both platforms). Fix both sides,
+  or stop and say which side breaks; never finish with the API broken.
+- Look at the API only where it uses the schema you changed:
+  `grep -rln "@__APP_SLUG__/shared" api/src`, then read those files. Do not explore the rest of `api/`.
+
 ## Commands
 
 Run `pnpm install` once at the repo root. The first install creates `pnpm-lock.yaml`; commit it, CI installs

@@ -24,6 +24,19 @@ A module never imports another module; `src/core/` never imports a module (eslin
 imported only in `repository.ts`, `table.ts` and `src/core/database.ts`; services never import Hono
 (ESLint `no-restricted-imports`).
 
+## Changing `packages/shared`
+
+`packages/shared/` is the contract between `api/` and `web/`; both type-check and test against it, and CI runs both
+jobs when it changes.
+
+- The API owns the data: add fields here first, then let `web/` use them.
+- Keep the change backward compatible: a new field is optional or has a default (`.default(false)`) until both sides
+  use it. Never rename or remove a field in the same change that stops using it.
+- After the change run `pnpm typecheck && pnpm test` from the repo root (it covers both platforms). Fix both sides,
+  or stop and say which side breaks; never finish with the web app broken.
+- Look at the web app only where it uses the schema you changed:
+  `grep -rln "@__APP_SLUG__/shared" web/src`, then read those files. Do not explore the rest of `web/`.
+
 ## Commands
 
 Run `pnpm install` once at the repo root. The first install creates `pnpm-lock.yaml`; commit it, CI installs

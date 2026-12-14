@@ -64,6 +64,9 @@ Comment policy details: `references/comments.md`. Root files and anchors: `refer
 
 - Run `scripts/smoke.sh <type>` (all types when no argument) before committing any template change, and
   `python3 -m unittest discover -s scripts/tests` after changing scripts.
+- After changing agent instructions (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `docs/`), run
+  `scripts/agent_bench.py` and compare with the baseline in `references/agent-bench.md`: an agent working on one
+  platform must not search the whole repo or read other platforms. It costs real model usage.
 - Templates contain no comments outside the keep list; smoke fails otherwise.
 - A template file that must not be discovered as a skill in this repo is stored as `*.tmpl`; the suffix is dropped
   on render.
