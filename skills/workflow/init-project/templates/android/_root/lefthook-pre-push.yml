@@ -1,0 +1,4 @@
+- name: android-test
+  root: android/
+  glob: "**/*"
+  run: ./gradlew --quiet assertModuleGraph testDebugUnitTest :app:lintDebug

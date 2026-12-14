@@ -1,0 +1,5 @@
+- name: android-lint
+  root: android/
+  glob: "**/*.{kt,kts}"
+  run: ./gradlew --quiet ktlintFormat detekt
+  stage_fixed: true

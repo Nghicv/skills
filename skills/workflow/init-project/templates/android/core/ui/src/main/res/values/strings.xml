@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_error_network">No connection. Check your network and try again.</string>
+    <string name="core_ui_error_not_found">That item no longer exists.</string>
+    <string name="core_ui_error_unexpected">Something went wrong. Try again.</string>
+</resources>
