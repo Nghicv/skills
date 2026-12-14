@@ -36,10 +36,10 @@ APP_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 def validate_names(app_name: str, tool_name: str | None, app_id: str | None = None) -> None:
     if not app_name.strip() or UNSAFE_NAME.search(app_name):
         raise InitError(f"invalid name {app_name!r}: use letters, digits, spaces and simple punctuation")
-    if app_id is not None and not APP_ID.match(app_id):
-        raise InitError(f"invalid id {app_id!r}: use reverse-DNS segments of letters, digits and underscores")
     if tool_name is not None and not TOOL_NAME.match(tool_name):
         raise InitError(f"invalid tool name {tool_name!r}: use lowercase letters, digits and dashes, starting with a letter")
+    if app_id is not None and not APP_ID.match(app_id):
+        raise InitError(f"invalid id {app_id!r}: use reverse-DNS segments of letters, digits and underscores")
 
 
 def make_tokens(
