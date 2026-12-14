@@ -11,6 +11,7 @@ Lanes are in `<platform root>/fastlane/Fastfile` (template `templates/Fastfile`)
 | Situation | Read |
 | --- | --- |
 | No `fastlane/` yet, no runbook, or CI wanted | `setup.md` |
+| Create an upload keystore, or reuse keys from another project | `setup.md` → "Secrets and signing" |
 | Build, internal track, promote, staged rollout, halt, release notes | `release.md` |
 | Something failed | `release.md` → "Troubleshooting" |
 

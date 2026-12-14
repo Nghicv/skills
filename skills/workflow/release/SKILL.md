@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use when shipping or setting up the release of an app, website, backend or CLI tool - iOS TestFlight / App Store (fastlane match/gym/pilot, Xcode Cloud, tester groups, dSYMs, What's New, submit for review, manual/phased/automatic release, pausing a rollout), Android Google Play (fastlane supply, AAB, upload keystore, internal/closed/production track, staged rollout, halt), web production deploy on Vercel or Cloudflare, Workers deploy with wrangler and D1 migrations, rollback, a Go CLI release with goreleaser or a Homebrew tap, or setting up fastlane or a CI/CD release workflow in a new or existing repo, or a build that never showed up in TestFlight or went live without QC. Triggers on "release", "/release ios", "/release android", "/release web", "/release be", "/release tool", "phát hành", "phát hành bản mới", "đẩy TestFlight", "lên store", "submit review", "nộp duyệt", "What's New", "dSYM", "phased release", "staged rollout", "deploy production", "rollback", "setup ci/cd release", "setup fastlane".
+description: Use when shipping or setting up the release of an app, website, backend or CLI tool - iOS TestFlight / App Store (fastlane match/gym/pilot, Xcode Cloud, tester groups, dSYMs, What's New, submit for review, manual/phased/automatic release, pausing a rollout), Android Google Play (fastlane supply, AAB, creating or reusing an upload keystore, internal/closed/production track, staged rollout, halt), web production deploy on Vercel or Cloudflare, wrangler deploy and D1 migrations, rollback, a Go CLI release with goreleaser or a Homebrew tap, or setting up fastlane or a CI/CD release workflow in a new or existing repo, or a build missing from TestFlight. Triggers on "release", "/release ios", "/release android", "/release web", "/release be", "/release tool", "phát hành", "đẩy TestFlight", "lên store", "submit review", "nộp duyệt", "What's New", "dSYM", "phased release", "staged rollout", "deploy production", "rollback", "setup ci/cd release", "setup fastlane", "tạo keystore", "dùng lại key có sẵn".
 ---
 
 # release
@@ -87,6 +87,14 @@ tag comes right before publishing (`platforms/tool/README.md`).
   missing.
 - Setup writes a `.env.example` with every variable name and no values.
 - Values never go into chat, commits, workflow files or the runbook. The runbook lists secret names only.
+
+## Credentials already on this machine
+
+Before asking the owner to create an API key, keystore, service account or login, look for one they already have:
+`python3 <this-skill-dir>/scripts/find_credentials.py scan --kind <android|ios|cloud>`. It prints paths and ids,
+never secret values. `references/credentials.md` says what may be reused across apps and how to copy a password
+into a new env file without reading it. New Android apps get a new upload keystore
+(`platforms/android/scripts/create_upload_keystore.sh`).
 
 ## Boundary with the `aso` skill (unchanged)
 

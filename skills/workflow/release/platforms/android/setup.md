@@ -57,11 +57,37 @@ Play App Signing must be on (Play Console → Test and release → App integrity
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | upload key credentials |
 | `RELEASE_TAG` | optional; `false` turns off the local release tag |
 
+Look for credentials the owner already has first (`$S/references/credentials.md`):
+`python3 $S/scripts/find_credentials.py scan --kind android`.
+
+### Upload keystore
+
+- **App already on Play:** use its current upload keystore. Find it with the scan (`keystore` and `signing-config`
+  items) and check its fingerprint against Play Console → App integrity → Upload key certificate. Copy the passwords
+  with `find_credentials.py copy`, never by reading them.
+- **New app:** create a keystore for it:
+
+  ```sh
+  $S/platforms/android/scripts/create_upload_keystore.sh <applicationId> --env-file fastlane/.env
+  ```
+
+  It writes `~/.keystores/<applicationId>/upload.jks` (PKCS12, RSA 4096, alias `upload`, valid 10000 days) with a
+  random 32-character password, plus `credentials.env` (mode 600) and `upload_certificate.pem` in the same folder,
+  and fills the four `ANDROID_KEY*` variables in the env file. It refuses to overwrite a keystore, to write an env
+  file that git would track, and to replace signing values an env file already has. It prints the SHA-1 and SHA-256
+  fingerprints (Firebase, Google Sign-In and API key restrictions need them) and never the password. `--dir`,
+  `--alias` and `--dname` override the defaults.
+
+  Tell the owner to back up `upload.jks` and `credentials.env` together (password manager or encrypted backup). With
+  Play App Signing, a lost upload key can be replaced: Play Console → App integrity → request upload key reset, with
+  the new key's `upload_certificate.pem`.
+
 When `ANDROID_KEYSTORE_PATH` is set, the lane signs through the `android.injected.signing.*` Gradle properties (the
 ones Android Studio uses), so the build file needs no signing config. If the app already has a release
 `signingConfig` that reads its own variables, leave `ANDROID_KEYSTORE_PATH` empty and keep it.
 
-Service account: Google Cloud project → service account → JSON key; Play Console → Users and permissions → invite
+Service account: reuse one the scan found when its email is already invited in this Play developer account; the
+owner then only grants it access to the new app. Otherwise: Google Cloud project → service account → JSON key; Play Console → Users and permissions → invite
 the service account email with release permissions for this app. These are owner steps; list them, do not do them.
 
 ## 5. First upload

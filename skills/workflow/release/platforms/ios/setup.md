@@ -27,6 +27,9 @@ Follow `references/setup-new-app.md` inside the platform root (`$S/platforms/ios
 
 ## 3. Secrets
 
+Before asking the owner for a new API key or match repo, run `python3 $S/scripts/find_credentials.py scan --kind ios`
+and follow `$S/references/credentials.md`: an API key and a match repo of the same team serve every app of that team.
+
 `<platform root>/fastlane/.env` (gitignored), listed without values in `fastlane/.env.example`:
 
 | Variable | What |
