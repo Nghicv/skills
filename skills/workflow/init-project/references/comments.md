@@ -19,7 +19,7 @@ commit because of a comment.
 2. Doc comment defining a public API contract consumed outside its package or app.
 3. Non-obvious behaviour forced by an external dependency, platform, vendor API, protocol or store rule.
 4. Link to an issue or RFC explaining such a constraint.
-5. Tool directives: `swiftlint:`, `@Suppress`, `//go:`, `//nolint:` with a reason, `biome-ignore` with a reason,
+5. Tool directives: `swiftlint:`, `swift-tools-version:`, `@Suppress`, `//go:`, `//nolint:` with a reason, `biome-ignore` with a reason,
    `eslint-disable` with a reason, `@ts-expect-error` with a reason, `MARK:`.
 
 `comment_hint.py` treats 1, 4 and 5 (and `init-project:` marker lines) as kept automatically. It cannot tell 2 or 3

@@ -1,0 +1,26 @@
+ios:
+  needs: changes
+  if: contains(fromJSON(needs.changes.outputs.changes), 'ios')
+  runs-on: ubuntu-latest
+  container: swift:6.4-noble
+  defaults:
+    run:
+      working-directory: ios
+  env:
+    SWIFTLINT_VERSION: 0.65.1
+  steps:
+    - uses: actions/checkout@v7
+    - name: Install SwiftLint
+      run: |
+        apt-get update -q
+        apt-get install -yq --no-install-recommends curl unzip ca-certificates
+        curl -fsSL -o /tmp/swiftlint.zip "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip"
+        unzip -q -j /tmp/swiftlint.zip swiftlint -d /usr/local/bin
+    - run: swiftlint lint --strict --quiet
+    - run: swift format lint --strict --recursive App AppUITests Packages
+    - run: scripts/check-dependencies.sh
+    - name: Test Core and feature packages
+      run: |
+        for package in Packages/Core Packages/Features/*/; do
+          swift test --package-path "$package" || exit 1
+        done

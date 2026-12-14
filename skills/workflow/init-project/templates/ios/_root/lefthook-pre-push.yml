@@ -1,0 +1,4 @@
+- name: ios-test
+  root: ios/
+  glob: "**/*"
+  run: for package in Packages/Core Packages/Features/*/; do swift test --package-path "$package" || exit 1; done && scripts/test-app.sh

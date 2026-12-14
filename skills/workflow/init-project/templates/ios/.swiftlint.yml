@@ -1,0 +1,77 @@
+included:
+  - App
+  - AppUITests
+  - Packages
+excluded:
+  - "**/.build"
+  - "**/.swiftpm"
+  - DerivedData
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - fatal_error_message
+  - discouraged_optional_boolean
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - sorted_first_last
+  - toggle_bool
+  - unowned_variable_capture
+  - private_swiftui_state
+  - unused_parameter
+
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+
+file_length:
+  warning: 400
+  error: 400
+  ignore_comment_only_lines: true
+function_body_length:
+  warning: 60
+  error: 60
+function_parameter_count:
+  warning: 7
+  error: 7
+type_body_length:
+  warning: 300
+  error: 300
+line_length:
+  warning: 140
+  error: 140
+  ignores_urls: true
+cyclomatic_complexity:
+  warning: 10
+  error: 10
+nesting:
+  type_level: 2
+
+custom_rules:
+  ui_import_outside_ui_target:
+    name: "UI framework outside a UI target"
+    message: "Core, *Interface and feature logic targets use Foundation and Observation only. Put views in <Feature>UI or DesignSystem."
+    included:
+      - "/Packages/Core/"
+      - "/Packages/Features/[^/]+/(Sources|Tests)/"
+    excluded:
+      - "/Sources/[^/]+UI/"
+      - "/Tests/[^/]+UITests/"
+    regex: "^\\s*(@[A-Za-z_]+\\s+)*import\\s+(SwiftUI|UIKit|AppKit|SwiftData|Combine)\\b"
+    severity: error
+  shared_singleton:
+    name: "Shared singleton"
+    message: "No `static let shared`. Pass the dependency in through an initializer from App/AppComposition.swift."
+    regex: "\\bstatic\\s+(let|var)\\s+shared\\b"
+    severity: error
+  commented_out_code:
+    name: "Commented-out code"
+    message: "Delete dead code instead of commenting it out; git keeps the history."
+    regex: "^\\s*//\\s*(let|var|func|import|return|guard|if|for|while|switch|case|struct|class|enum|actor|extension|protocol|try|await|\\}|\\{)\\b"
+    severity: error
+  swiftlint_disable_without_reason:
+    name: "SwiftLint directive without a reason"
+    message: "Write the reason after the rule names: `// swiftlint:disable:next force_cast - <why>`."
+    regex: "//\\s*swiftlint:disable(:next|:this|:previous)?\\s+[A-Za-z_ ]+$"
+    severity: error
