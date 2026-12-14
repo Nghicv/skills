@@ -9,7 +9,8 @@ if [ "$CI_XCODEBUILD_ACTION" != "archive" ] || [ ! -d "$CI_ARCHIVE_PATH/dSYMs" ]
     exit 0
 fi
 
-GSP=$(ls "$CI_ARCHIVE_PATH"/Products/Applications/*.app/GoogleService-Info.plist | head -1)
+set -- "$CI_ARCHIVE_PATH"/Products/Applications/*.app/GoogleService-Info.plist
+GSP=$1
 
 "$CI_PRIMARY_REPOSITORY_PATH/Pods/FirebaseCrashlytics/upload-symbols" -gsp "$GSP" -p ios "$CI_ARCHIVE_PATH/dSYMs" \
     || echo "warning: Crashlytics dSYM upload failed"
