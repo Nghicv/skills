@@ -53,6 +53,71 @@ class RealTemplatesTest(unittest.TestCase):
             self.assertEqual(yaml.returncode, 0, yaml.stderr)
 
 
+class ReviewFixesTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.templates = SKILL / "templates"
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_failed_merge_writes_nothing(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            self.assertEqual(run_cli(repo, self.templates, "tool", "--name", "Notes").returncode, 0)
+            conf = repo / "tools/agent-hooks/platforms.conf"
+            conf.write_text(conf.read_text().replace("# init-project:hook-platforms\n", ""))
+            commit_all(repo)
+            result = run_cli(repo, self.templates, "tool", "--name", "Notes", "--tool-name", "third")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("hook-platforms", result.stderr)
+            self.assertEqual(status(repo), "")
+
+    def test_bad_tool_names_rejected(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            for args in (["--tool-name", "../../escaped"], ["--name", "!!!"], ["--tool-name", "Big"]):
+                argv = ["tool", "--name", "Notes", *args] if args[0] != "--name" else ["tool", *args]
+                result = run_cli(repo, self.templates, *argv)
+                self.assertEqual(result.returncode, 1, args)
+                self.assertIn("tool name", result.stderr)
+            self.assertEqual(status(repo), "")
+            self.assertFalse((repo.parent / "escaped").exists())
+
+    def test_name_with_quote_rejected(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            result = run_cli(repo, self.templates, "tool", "--name", 'Say "hi"', "--tool-name", "hi")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("name", result.stderr)
+
+    def test_run_from_subfolder_writes_at_git_root(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            (repo / "sub").mkdir()
+            result = run_cli(repo / "sub", self.templates, "tool", "--name", "Notes")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((repo / "AGENTS.md").is_file())
+            self.assertTrue((repo / "tools/notes/go.mod").is_file())
+            self.assertFalse((repo / "sub/AGENTS.md").exists())
+
+    def test_existing_gitignore_is_extended(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            write(repo, ".gitignore", "bin/\n")
+            result = run_cli(repo, self.templates, "tool", "--name", "Notes")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = (repo / ".gitignore").read_text().splitlines()
+            self.assertEqual(lines[0], "bin/")
+            self.assertIn("*.jks", lines)
+
+    def test_lefthook_go_glob_crosses_directories(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            run_cli(repo, self.templates, "tool", "--name", "Notes")
+            self.assertIn('glob: "**/*.go"', (repo / "lefthook.yml").read_text())
+
+
 class CliTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

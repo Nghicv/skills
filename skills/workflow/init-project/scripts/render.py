@@ -26,6 +26,17 @@ def slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+TOOL_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
+UNSAFE_NAME = re.compile(r'["\\`\n]')
+
+
+def validate_names(app_name: str, tool_name: str) -> None:
+    if not app_name.strip() or UNSAFE_NAME.search(app_name):
+        raise InitError(f"invalid name {app_name!r}: use letters, digits, spaces and simple punctuation")
+    if not TOOL_NAME.match(tool_name):
+        raise InitError(f"invalid tool name {tool_name!r}: use lowercase letters, digits and dashes, starting with a letter")
+
+
 def make_tokens(
     app_name: str,
     app_id: str | None,

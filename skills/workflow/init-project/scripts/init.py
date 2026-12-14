@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 from merge import merge_json_hooks, upsert_block
-from scaffold import apply_platform, check_targets_free, plan_platform, write_platform
-from render import InitError, make_tokens, plan_tree, render_tree, write_planned
+from scaffold import apply_platform, check_targets_free, merged_root_texts, plan_platform, write_texts
+from render import InitError, make_tokens, plan_tree, render_tree, validate_names, write_planned
 from repo_state import PLATFORM_DIRS, RepoState, detect_repo
 
 __all__ = [
@@ -38,22 +38,36 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+GITIGNORE = ".gitignore"
+
+
+def plan_root(repo: Path, templates: Path, tokens: dict[str, str]):
+    planned = plan_tree(templates / "root", repo, tokens)
+    gitignore = repo / GITIGNORE
+    for item in planned:
+        if item.target == gitignore and gitignore.is_file() and item.text is not None:
+            existing = gitignore.read_text(encoding="utf-8").rstrip("\n")
+            item.text = f"{existing}\n\n# >>> init-project:root\n{item.text}# <<< init-project:root\n"
+    check_targets_free(repo, [p for p in planned if p.target != gitignore])
+    return planned
+
+
 def initialise(args: argparse.Namespace) -> list[Path]:
     state = detect_repo(Path(args.repo))
-    if state.kind == "not_git":
+    if state.kind == "not_git" or state.root is None:
         raise InitError(state.reason)
     if state.kind == "foreign":
         raise InitError(f"this repo was not created by init-project ({state.reason}); refusing to change it")
-    repo = Path(args.repo).resolve()
+    repo = state.root
     templates = Path(args.templates)
     tokens = make_tokens(args.name, args.id, args.tool_name, args.go_module)
-    root_plan = []
-    if state.kind == "empty":
-        root_plan = plan_tree(templates / "root", repo, tokens)
-        check_targets_free(repo, root_plan)
+    if args.type == "tool":
+        validate_names(args.name, tokens["__TOOL_NAME__"])
+    root_plan = plan_root(repo, templates, tokens) if state.kind == "empty" else []
     files, blocks = plan_platform(repo, templates, args.type, tokens)
-    created = write_planned(root_plan)
-    return created + write_platform(repo, args.type, tokens, files, blocks)
+    overlay = {p.target: p.text for p in root_plan if p.text is not None}
+    texts = merged_root_texts(repo, args.type, tokens, blocks, overlay)
+    return write_planned(root_plan) + write_planned(files) + write_texts(texts)
 
 
 def main(argv: list[str]) -> int:
@@ -63,9 +77,8 @@ def main(argv: list[str]) -> int:
     except InitError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    repo = Path(args.repo).resolve()
     for path in sorted(set(changed)):
-        print(path.relative_to(repo))
+        print(path)
     return 0
 
 

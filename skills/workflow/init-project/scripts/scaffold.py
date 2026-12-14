@@ -60,25 +60,30 @@ def plan_platform(repo: Path, templates: Path, kind: str, tokens: dict[str, str]
     return files + extra, blocks
 
 
-def apply_blocks(repo: Path, kind: str, tokens: dict[str, str], blocks: list[Path]) -> list[Path]:
+def merged_root_texts(
+    repo: Path, kind: str, tokens: dict[str, str], blocks: list[Path], overlay: dict[Path, str]
+) -> dict[Path, str]:
     key = platform_key(kind, tokens)
     pending: dict[Path, str] = {}
     for block in blocks:
         target = _anchor_target(repo, block.stem)
-        text = pending.get(target)
+        text = pending.get(target, overlay.get(target))
         if text is None:
+            if not target.is_file():
+                raise InitError(f"{target.relative_to(repo)} is missing; cannot add the {block.stem} block")
             text = target.read_text(encoding="utf-8")
         body = substitute(block.read_text(encoding="utf-8"), tokens)
         pending[target] = upsert_text(text, key, body, f"init-project:{block.stem}", target.suffix == ".md", str(target))
-    for target, text in pending.items():
+    return pending
+
+
+def write_texts(texts: dict[Path, str]) -> list[Path]:
+    for target, text in texts.items():
         target.write_text(text, encoding="utf-8")
-    return list(pending)
-
-
-def write_platform(repo: Path, kind: str, tokens: dict[str, str], planned, blocks: list[Path]) -> list[Path]:
-    return write_planned(planned) + apply_blocks(repo, kind, tokens, blocks)
+    return list(texts)
 
 
 def apply_platform(repo: Path, kind: str, tokens: dict[str, str], templates: Path) -> list[Path]:
     planned, blocks = plan_platform(repo, templates, kind, tokens)
-    return write_platform(repo, kind, tokens, planned, blocks)
+    texts = merged_root_texts(repo, kind, tokens, blocks, {})
+    return write_planned(planned) + write_texts(texts)

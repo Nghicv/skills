@@ -59,6 +59,16 @@ class EditedFilesTest(unittest.TestCase):
             self.assertEqual(code, 0, err)
 
 
+class CodexMoveTest(unittest.TestCase):
+    def test_codex_move_lints_new_path(self) -> None:
+        tmp, repo = setup_repo()
+        with tmp:
+            moved = write(repo, "tools/cli/new_name.go", "package a\n")
+            patch = "*** Begin Patch\n*** Update File: tools/cli/old_name.go\n*** Move to: tools/cli/new_name.go\n@@\n*** End Patch"
+            payload = {"tool_name": "apply_patch", "cwd": str(repo), "tool_input": {"command": patch}}
+            self.assertEqual(edited_files(payload, repo), [moved])
+
+
 class PostEditTest(unittest.TestCase):
     def test_lint_failure_exits_2_with_locations(self) -> None:
         tmp, repo = setup_repo()

@@ -19,6 +19,7 @@ DIRECTIVE = re.compile(
 LICENSE = re.compile(r"(?i)copyright|license|spdx")
 LINK = re.compile(r"https?://")
 HASH_STRING_PREFIX = set(" \t=([:,{")
+STRING_PREFIX_LETTERS = set("fFrRbBuU")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 
 
@@ -103,11 +104,17 @@ class Lexer:
             self.skip_until("`", self.i + 1, escapes=True)
             return True
         if ch in "\"'":
-            if self.hash and self.i > 0 and self.src[self.i - 1] not in HASH_STRING_PREFIX | {"\n", "$"}:
+            if self.hash and not self.hash_string_allowed():
                 return False
             self.skip_quoted(ch)
             return True
         return False
+
+    def hash_string_allowed(self) -> bool:
+        j = self.i
+        while j > 0 and self.src[j - 1] in STRING_PREFIX_LETTERS and self.i - j < 2:
+            j -= 1
+        return j == 0 or self.src[j - 1] in HASH_STRING_PREFIX | {"\n", "$"}
 
     def skip_until(self, closer: str, start: int, escapes: bool) -> None:
         j = start

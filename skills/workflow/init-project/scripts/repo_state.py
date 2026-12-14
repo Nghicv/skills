@@ -14,6 +14,7 @@ class RepoState:
     kind: str
     platforms: list[str] = field(default_factory=list)
     reason: str = ""
+    root: Path | None = None
 
 
 def git_root(path: Path) -> Path | None:
@@ -58,8 +59,8 @@ def detect_repo(path: Path) -> RepoState:
     if root is None:
         return RepoState("not_git", reason=f"{path} is not inside a git repository")
     if _owns(root):
-        return RepoState("owned", existing_platforms(root))
+        return RepoState("owned", existing_platforms(root), root=root)
     reason = _foreign_reason(root)
     if reason:
-        return RepoState("foreign", existing_platforms(root), reason)
-    return RepoState("empty")
+        return RepoState("foreign", existing_platforms(root), reason, root)
+    return RepoState("empty", root=root)

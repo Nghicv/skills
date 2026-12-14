@@ -76,6 +76,9 @@ class FindCommentsTest(unittest.TestCase):
     def test_python_docstring_is_not_a_comment(self) -> None:
         self.assertEqual(texts("a.py", 'def f():\n    """# no"""\n    return 1  # yes\n'), ["# yes"])
 
+    def test_python_prefixed_strings_ignored(self) -> None:
+        self.assertEqual(texts("a.py", 'x = f"value #1"\ny = r"a #b"\nz = b"c #d"\nw = rb"e #f"\n'), [])
+
     def test_init_project_markers_kept(self) -> None:
         source = "  # init-project:jobs\n  # >>> init-project:tool:x\n  # <<< init-project:tool:x\n"
         self.assertEqual(texts("ci.yml", source), [])

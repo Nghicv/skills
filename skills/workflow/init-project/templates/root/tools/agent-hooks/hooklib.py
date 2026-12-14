@@ -13,7 +13,7 @@ from pathlib import Path
 from comment_hint import Comment, added_comments
 
 CONF = "tools/agent-hooks/platforms.conf"
-PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update) File: (.+)$", re.MULTILINE)
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add File|Update File|Move to): (.+)$", re.MULTILINE)
 MAX_LINT_LINES = 40
 MAX_HINT_LINES = 10
 POST_EDIT_TIMEOUT = 15
