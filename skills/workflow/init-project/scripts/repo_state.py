@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -7,6 +8,11 @@ from pathlib import Path
 PLATFORM_DIRS = {"android": "android", "ios": "ios", "web": "web", "be": "api"}
 ROOT_MARKER = "init-project:root"
 MARKED_ROOT_FILES = ("AGENTS.md", "CLAUDE.md", ".github/workflows/ci.yml", "lefthook.yml")
+HOUSEKEEPING = re.compile(
+    r"^(README|LICENSE|LICENCE|COPYING|CHANGELOG|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY)([.-][^/]*)?$"
+    r"|^\.(gitignore|gitattributes|editorconfig)$|(^|/)\.DS_Store$|^docs/"
+    r"|^\.github/(?!workflows/)"
+)
 
 
 @dataclass
@@ -51,7 +57,20 @@ def _foreign_reason(root: Path) -> str:
     tools = root / "tools"
     if tools.is_dir() and any(tools.iterdir()):
         return "tools/ exists and was not created by init-project"
+    code = next((rel for rel in repo_files(root) if not HOUSEKEEPING.search(rel)), None)
+    if code:
+        return f"{code} exists: the repo already has code that init-project did not create"
     return ""
+
+
+def repo_files(root: Path) -> list[str]:
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return sorted(f for f in result.stdout.split("\0") if f)
 
 
 def detect_repo(path: Path) -> RepoState:

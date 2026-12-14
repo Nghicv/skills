@@ -28,8 +28,10 @@ For a type that is not built yet, say so and stop. Do not improvise a template.
 1. **Check the repo.** Run from the repo root. `init.py` refuses on its own, but explain the reason to the user:
    - not a git repo → ask the user to `git init` first;
    - a repo init-project did not create (an `AGENTS.md`, `CLAUDE.md`, CI workflow or platform folder without the
-     init-project marker) → stop. Adding platforms to foreign repos is out of scope.
-   - an empty repo, or one whose `AGENTS.md` contains `init-project:root`, is fine.
+     init-project marker, or any code at all) → stop. Adding platforms to foreign repos is out of scope.
+   - an empty repo (only README, LICENSE, `.gitignore`, `docs/`, `.github/` other than workflows), or one whose
+     `AGENTS.md` contains `init-project:root`, is fine. Adding a platform there never touches existing platform
+     folders; root files only get their marked blocks.
 2. **Read `platforms/<type>/README.md`** and ask only what it lists under "Ask the owner" that the user has not said.
    Offer the defaults it names.
 3. **Generate:**

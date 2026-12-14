@@ -51,6 +51,43 @@ class DetectRepoTest(unittest.TestCase):
             write(root, ".github/workflows/ci.yml", "on: push\n")
             self.assertEqual(detect_repo(root).kind, "foreign")
 
+    def test_code_at_the_root_is_foreign(self) -> None:
+        tmp, root = git_repo()
+        with tmp:
+            write(root, "package.json", "{}")
+            write(root, "src/app/page.tsx", "")
+            state = detect_repo(root)
+            self.assertEqual(state.kind, "foreign")
+            self.assertIn("package.json", state.reason)
+
+    def test_untracked_code_is_foreign_too(self) -> None:
+        tmp, root = git_repo()
+        with tmp:
+            write(root, "main.go", "package main\n")
+            self.assertEqual(detect_repo(root).kind, "foreign")
+
+    def test_other_workflows_are_foreign(self) -> None:
+        tmp, root = git_repo()
+        with tmp:
+            write(root, ".github/workflows/deploy.yml", "on: push\n")
+            self.assertEqual(detect_repo(root).kind, "foreign")
+
+    def test_repo_housekeeping_files_still_count_as_empty(self) -> None:
+        tmp, root = git_repo()
+        with tmp:
+            for rel in ("README.md", "LICENSE", ".gitignore", ".gitattributes", ".editorconfig",
+                        ".github/CODEOWNERS", ".github/ISSUE_TEMPLATE/bug.md", ".github/dependabot.yml",
+                        "docs/idea.md", ".DS_Store"):
+                write(root, rel, "x\n")
+            self.assertEqual(detect_repo(root).kind, "empty")
+
+    def test_ignored_files_do_not_count(self) -> None:
+        tmp, root = git_repo()
+        with tmp:
+            write(root, ".gitignore", "node_modules/\n")
+            write(root, "node_modules/x/index.js", "")
+            self.assertEqual(detect_repo(root).kind, "empty")
+
 
 if __name__ == "__main__":
     unittest.main()
