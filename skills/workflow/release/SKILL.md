@@ -77,7 +77,8 @@ release can never start a CI release. Never push a `<prefix>/v*` tag after a loc
 
 It tags `HEAD` as `<prefix>/local/v<version>[-b<build>]` and pushes the tag. It does nothing when `RELEASE_TAG=false`
 is set in the environment or in the env file. Run it once the build is on the store (TestFlight, Play internal) or
-production deploy succeeded, not before.
+production deploy succeeded, not before. Exception: a tool's GitHub release needs its tag on the remote, so there the
+tag comes right before publishing (`platforms/tool/README.md`).
 
 ## Secrets
 

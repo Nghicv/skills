@@ -1,0 +1,43 @@
+name: release-__TAG_PREFIX__
+
+on:
+  push:
+    tags:
+      - "__TAG_PREFIX__/v*"
+
+concurrency:
+  group: release-__TAG_PREFIX__
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  goreleaser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: __PLATFORM_ROOT__
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: __PLATFORM_ROOT__/go.mod
+          cache-dependency-path: __PLATFORM_ROOT__/go.sum
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          install-only: true
+
+      - name: Build and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: scripts/release.sh "$GITHUB_REF_NAME" --publish
