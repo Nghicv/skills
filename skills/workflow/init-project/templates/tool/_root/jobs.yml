@@ -1,0 +1,18 @@
+tool-__TOOL_NAME__:
+  needs: changes
+  if: contains(fromJSON(needs.changes.outputs.changes), 'tool-__TOOL_NAME__')
+  runs-on: ubuntu-latest
+  defaults:
+    run:
+      working-directory: tools/__TOOL_NAME__
+  steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: tools/__TOOL_NAME__/go.mod
+        cache-dependency-path: tools/__TOOL_NAME__/go.sum
+    - uses: golangci/golangci-lint-action@v9
+      with:
+        version: v2.16
+        working-directory: tools/__TOOL_NAME__
+    - run: go test -race ./...

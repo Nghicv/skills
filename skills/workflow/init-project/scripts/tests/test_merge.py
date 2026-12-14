@@ -55,6 +55,26 @@ class UpsertBlockTest(unittest.TestCase):
         text = md.read_text()
         self.assertIn("<!-- >>> init-project:tool:notes -->\n- `tools/notes/`\n<!-- <<< init-project:tool:notes -->", text)
 
+    def test_same_key_at_two_anchors_in_one_file(self) -> None:
+        ci = write(self.root, "ci.yml", "a:\n  # init-project:jobs\nb:\n  # init-project:needs\n")
+        upsert_block(ci, "tool:notes", "job: 1\n", "init-project:jobs")
+        upsert_block(ci, "tool:notes", "- need\n", "init-project:needs")
+        self.assertFalse(upsert_block(ci, "tool:notes", "job: 1\n", "init-project:jobs"))
+        text = ci.read_text()
+        self.assertIn("  # init-project:jobs\n  # >>> init-project:tool:notes\n  job: 1\n", text)
+        self.assertIn("  # init-project:needs\n  # >>> init-project:tool:notes\n  - need\n", text)
+        self.assertEqual(text.count(">>> init-project:tool:notes"), 2)
+
+    def test_second_key_at_same_anchor_kept_apart(self) -> None:
+        ci = write(self.root, "ci.yml", "  # init-project:needs\n")
+        upsert_block(ci, "tool:a", "- a\n", "init-project:needs")
+        upsert_block(ci, "tool:b", "- b\n", "init-project:needs")
+        self.assertTrue(upsert_block(ci, "tool:a", "- a2\n", "init-project:needs"))
+        text = ci.read_text()
+        self.assertIn("- a2", text)
+        self.assertIn("- b", text)
+        self.assertNotIn("- a\n", text)
+
     def test_missing_anchor_raises(self) -> None:
         ci = write(self.root, "ci.yml", "jobs: {}\n")
         with self.assertRaises(Exception):

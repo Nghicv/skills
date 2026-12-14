@@ -29,17 +29,31 @@ def _block(key: str, body: str, indent: str, markdown: bool) -> list[str]:
     return [indent + start, *inner, indent + end]
 
 
+def _blocks_after(lines: list[str], at: int, markdown: bool) -> dict[str, tuple[int, int]]:
+    open_prefix = "<!-- >>> init-project:" if markdown else "# >>> init-project:"
+    found: dict[str, tuple[int, int]] = {}
+    i = at + 1
+    while i < len(lines) and lines[i].strip().startswith(open_prefix):
+        start_line = lines[i].strip()
+        key = start_line[len(open_prefix) :].removesuffix(" -->")
+        end = markers(key, markdown)[1]
+        j = next((k for k in range(i + 1, len(lines)) if lines[k].strip() == end), None)
+        if j is None:
+            break
+        found[key] = (i, j)
+        i = j + 1
+    return found
+
+
 def upsert_text(text: str, key: str, body: str, anchor: str, markdown: bool, name: str = "file") -> str:
     lines = text.split("\n")
     at = _find_anchor(lines, anchor, name)
     anchor_line = lines[at]
     indent = anchor_line[: len(anchor_line) - len(anchor_line.lstrip())]
     block = _block(key, body, indent, markdown)
-    start, end = markers(key, markdown)
-    stripped = [line.strip() for line in lines]
-    if start in stripped:
-        first = stripped.index(start)
-        last = stripped.index(end, first)
+    existing = _blocks_after(lines, at, markdown).get(key)
+    if existing:
+        first, last = existing
         return "\n".join(lines[:first] + block + lines[last + 1 :])
     return "\n".join(lines[: at + 1] + block + lines[at + 1 :])
 

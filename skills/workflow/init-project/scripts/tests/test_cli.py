@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import SCRIPTS, commit_all, git_repo, write
+from helpers import SCRIPTS, SKILL, commit_all, git_repo, write
 
 
 def make_templates(base: Path) -> Path:
@@ -30,6 +30,27 @@ def run_cli(repo: Path, templates: Path, *args: str) -> subprocess.CompletedProc
 
 def status(repo: Path) -> str:
     return subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
+
+
+class RealTemplatesTest(unittest.TestCase):
+    def test_tool_on_empty_repo_with_real_templates(self) -> None:
+        tmp, repo = git_repo()
+        with tmp:
+            result = run_cli(repo, SKILL / "templates", "tool", "--name", "Notes", "--go-module", "example.com/notes")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((repo / "tools/notes/cmd/notes/main.go").is_file())
+            self.assertTrue((repo / ".agents/skills/no-comments/SKILL.md").is_file())
+            ci = (repo / ".github/workflows/ci.yml").read_text()
+            self.assertIn("            tool-notes: ['tools/notes/**']", ci)
+            self.assertIn("  tool-notes:\n    needs: changes", ci)
+            self.assertIn("      - tool-notes\n", ci)
+            conf = (repo / "tools/agent-hooks/platforms.conf").read_text()
+            self.assertIn("tools/notes/**/*.go\t", conf)
+            self.assertIn("init-project:tool:notes", (repo / "lefthook.yml").read_text())
+            self.assertIn("`tools/notes/`", (repo / "AGENTS.md").read_text())
+            self.assertTrue((repo / ".claude/rules/tool-notes.md").is_file())
+            yaml = subprocess.run(["ruby", "-ryaml", "-e", "ARGV.each { |f| YAML.load_file(f) }", str(repo / ".github/workflows/ci.yml"), str(repo / "lefthook.yml")], capture_output=True, text=True)
+            self.assertEqual(yaml.returncode, 0, yaml.stderr)
 
 
 class CliTest(unittest.TestCase):
