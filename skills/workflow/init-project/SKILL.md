@@ -19,7 +19,7 @@ Argument: the platform type, one of `android`, `ios`, `web`, `be`, `tool`.
 | `web` | `web/` | not built yet | – |
 | `be` | `api/` | not built yet | – |
 | `android` | `android/` | not built yet | – |
-| `ios` | `ios/` | not built yet | – |
+| `ios` | `ios/` | ready | `platforms/ios/README.md` |
 
 For a type that is not built yet, say so and stop. Do not improvise a template.
 
@@ -40,8 +40,8 @@ For a type that is not built yet, say so and stop. Do not improvise a template.
 4. **Toolchain.** List the tools from the README's "Toolchain" section that are missing (`command -v`). Install them
    only after the user approves. Then run the commands from its `sh smoke` block inside the new folder, and
    `lefthook install` at the root.
-5. **Release.** Release setup belongs to the `release` skill, which is not built yet: tell the user release setup is
-   still pending.
+5. **Release.** Hand over to the `release` skill: read its `platforms/<type>/setup.md` and offer to run it now (it
+   sets up fastlane / wrangler / goreleaser, `.env.example`, the runbook and the optional tag-triggered CI release).
 6. **Report:** what was created, the platform's lint/test commands, and the manual steps left (store accounts,
    GitHub secrets, `lefthook install` on each clone, trusting repo hooks in Codex `/hooks`).
 
