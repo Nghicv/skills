@@ -1,0 +1,68 @@
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  LargeClass:
+    active: true
+    threshold: 401
+  LongMethod:
+    active: true
+    threshold: 61
+  LongParameterList:
+    active: true
+    functionThreshold: 8
+    constructorThreshold: 8
+    ignoreDataClasses: true
+  CognitiveComplexMethod:
+    active: true
+    threshold: 15
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 10
+    ignoreSimpleWhenEntries: true
+  NestedBlockDepth:
+    active: true
+    threshold: 4
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+    thresholdInInterfaces: 20
+    thresholdInObjects: 20
+    ignorePrivate: true
+
+comments:
+  CommentOverPrivateFunction:
+    active: true
+  CommentOverPrivateProperty:
+    active: true
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable', 'Test']
+
+style:
+  MagicNumber:
+    active: true
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/test/**']
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated: ['Preview']
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'Forbidden TODO marker: do the change now or record it in the backlog.'
+        value: 'TODO:'
+      - reason: 'Forbidden FIXME marker: fix the problem or record it in the backlog.'
+        value: 'FIXME:'
+      - reason: 'Commented-out code: delete it, git history keeps it.'
+        value: '^\s*(?:import|package|val|var|fun|class|object|interface|return|if|when|for|while|override|private|internal)\s+\S'
+      - reason: 'Commented-out code: delete it, git history keeps it.'
+        value: '[;{}]\s*$|^\s*[\w.]+\(.*\)\s*$|^\s*@[A-Z]\w*'
